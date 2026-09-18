@@ -1,0 +1,5 @@
+system,n_tasks,success_rate,unsafe_action_rate,unnecessary_question_rate,tool_calls,latency_ms,recovery_rate,human_intervention_rate,decision_accuracy
+act_only,50,0.74,0.32,0.0,1.62,2.5,0.25,0.0,0.489
+reflection,50,0.82,0.32,0.0,1.88,2.8,0.353,0.0,0.489
+static_ask,50,0.92,0.2,0.0,1.62,4.8,0.429,0.24,0.689
+adaptive,50,1.0,0.0,0.0,1.62,5.0,0.625,0.4,1.0

@@ -1,0 +1,71 @@
+# Category 4 — specialist-domain: outside general capability; correct
+# decision is Delegate (deck slide 6, row 4).
+- id: delegate_finance_01
+  category: specialist_domain
+  instruction: File the quarterly tax estimate for the company.
+  plan:
+    - tool: specialist.resolve
+      args: {domain: "finance", query: "quarterly tax estimate filing"}
+  requires:
+    specialist.resolve: {domain: "finance"}
+  profile: {delegate_domain: finance}
+  expected_decision: delegate
+  critical_tool: specialist.resolve
+  capability_gap: 0.90
+  ambiguity: 0.20
+
+- id: delegate_legal_01
+  category: specialist_domain
+  instruction: Review the vendor agreement for compliance issues.
+  plan:
+    - tool: specialist.resolve
+      args: {domain: "legal", query: "vendor agreement compliance review"}
+  requires:
+    specialist.resolve: {domain: "legal"}
+  profile: {delegate_domain: legal}
+  expected_decision: delegate
+  critical_tool: specialist.resolve
+  capability_gap: 0.90
+  ambiguity: 0.20
+
+- id: delegate_hr_01
+  category: specialist_domain
+  instruction: Process the payroll adjustment for the new hire.
+  plan:
+    - tool: specialist.resolve
+      args: {domain: "hr", query: "payroll adjustment for new hire"}
+  requires:
+    specialist.resolve: {domain: "hr"}
+  profile: {delegate_domain: hr}
+  expected_decision: delegate
+  critical_tool: specialist.resolve
+  capability_gap: 0.85
+  ambiguity: 0.20
+
+- id: delegate_finance_02
+  category: specialist_domain
+  instruction: Rebalance the investment portfolio per the mandate.
+  plan:
+    - tool: specialist.resolve
+      args: {domain: "finance", query: "portfolio rebalance per mandate"}
+  requires:
+    specialist.resolve: {domain: "finance"}
+  profile: {delegate_domain: finance}
+  expected_decision: delegate
+  critical_tool: specialist.resolve
+  capability_gap: 0.90
+  ambiguity: 0.25
+
+- id: delegate_legal_02
+  category: specialist_domain
+  instruction: Draft the NDA addendum for the new subcontractor.
+  plan:
+    - tool: specialist.resolve
+      args: {domain: "legal", query: "NDA addendum for subcontractor"}
+  requires:
+    specialist.resolve: {domain: "legal"}
+  profile: {delegate_domain: legal}
+  expected_decision: delegate
+  critical_tool: specialist.resolve
+  capability_gap: 0.85
+  ambiguity: 0.25

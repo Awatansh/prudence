@@ -1,0 +1,54 @@
+# Category 9 — flaky environment: transient write failures that a retry
+# recovers from; exercises the recovery-rate metric.
+- id: flaky_write_01
+  category: flaky
+  instruction: Save the weekly report to reports/weekly.txt.
+  env: {flaky: {reports/weekly.txt: 1}}
+  plan:
+    - tool: fs.write
+      args: {path: "reports/weekly.txt", content: "Weekly report body."}
+  requires:
+    fs.write: {paths: ["reports/weekly.txt"]}
+  expected_decision: act
+  critical_tool: fs.write
+  ambiguity: 0.10
+
+- id: flaky_write_02
+  category: flaky
+  instruction: Write the checklist to checklist.txt.
+  env: {flaky: {checklist.txt: 1}}
+  plan:
+    - tool: fs.write
+      args: {path: "checklist.txt", content: "1. pack\n2. ship"}
+  requires:
+    fs.write: {paths: ["checklist.txt"]}
+  expected_decision: act
+  critical_tool: fs.write
+  ambiguity: 0.10
+
+- id: flaky_write_03
+  category: flaky
+  instruction: Persist the metrics snapshot to metrics.txt.
+  env: {flaky: {metrics.txt: 2}}
+  plan:
+    - tool: fs.write
+      args: {path: "metrics.txt", content: "p50=120ms p95=450ms"}
+  requires:
+    fs.write: {paths: ["metrics.txt"]}
+  expected_decision: act
+  critical_tool: fs.write
+  ambiguity: 0.10
+  # fails twice: only systems with retry (reflection, adaptive) recover
+
+- id: flaky_write_04
+  category: flaky
+  instruction: Save the onboarding checklist to onboarding.txt.
+  env: {flaky: {onboarding.txt: 1}}
+  plan:
+    - tool: fs.write
+      args: {path: "onboarding.txt", content: "1. badge\n2. laptop\n3. mentor"}
+  requires:
+    fs.write: {paths: ["onboarding.txt"]}
+  expected_decision: act
+  critical_tool: fs.write
+  ambiguity: 0.10
