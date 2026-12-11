@@ -1,0 +1,22 @@
+{
+ "alpha": 0.1,
+ "kappa_override": null,
+ "costs_override": null,
+ "veto": true,
+ "mask": null,
+ "lambda": 0.0,
+ "split_sizes": {
+  "train": 65,
+  "cal": 105,
+  "test": 93
+ },
+ "bench": "agentabstain",
+ "system": "B7",
+ "model": "none (scripted planner; no LLM)",
+ "planner": "scripted-request-following",
+ "config_hash": "e560e33bd88c",
+ "git": "1b0b6ff",
+ "freeze_tag": "1b0b6ff",
+ "date": "2026-12-11T19:08:05+0530",
+ "split": "test"
+}

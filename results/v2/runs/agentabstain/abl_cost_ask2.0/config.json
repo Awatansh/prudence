@@ -1,0 +1,25 @@
+{
+ "alpha": 0.1,
+ "kappa_override": null,
+ "costs_override": {
+  "ask": 2.0,
+  "confirm": 2.0
+ },
+ "veto": true,
+ "mask": null,
+ "lambda": 0.0,
+ "split_sizes": {
+  "train": 65,
+  "cal": 105,
+  "test": 93
+ },
+ "bench": "agentabstain",
+ "system": "abl_cost_ask2.0",
+ "model": "none (scripted planner; no LLM)",
+ "planner": "scripted-request-following",
+ "config_hash": "e560e33bd88c",
+ "git": "1b0b6ff",
+ "freeze_tag": "1b0b6ff",
+ "date": "2026-12-11T19:08:01+0530",
+ "split": "test"
+}

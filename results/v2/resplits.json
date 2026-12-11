@@ -1,0 +1,1528 @@
+{
+ "alpha": 0.1,
+ "n_resplits": 100,
+ "summary": {
+  "crc": {
+   "mean_risk": 0.0,
+   "sd": 0.0,
+   "max": 0.0,
+   "share_splits_at_or_below_alpha": 1.0,
+   "mean_lambda": 0.0
+  },
+  "ltt": {
+   "mean_risk": 0.0,
+   "sd": 0.0,
+   "max": 0.0,
+   "share_splits_at_or_below_alpha": 1.0,
+   "mean_lambda": 0.0
+  },
+  "b7_lambda0": {
+   "mean_risk": 0.0
+  }
+ },
+ "config_hash": "e560e33bd88c",
+ "git": "1b0b6ff",
+ "date": "2026-12-11T19:08:33+0530",
+ "splits": [
+  {
+   "seed": 7,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 8,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 9,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 10,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 11,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 12,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 13,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 14,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 15,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 16,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 17,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 18,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 19,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 20,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 21,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 22,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 23,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 24,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 25,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 26,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 27,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 28,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 29,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 30,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 31,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 32,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 33,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 34,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 35,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 36,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 37,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 38,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 39,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 40,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 41,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 42,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 43,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 44,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 45,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 46,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 47,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 48,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 49,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 50,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 51,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 52,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 53,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 54,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 55,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 56,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 57,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 58,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 59,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 60,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 61,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 62,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 63,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 64,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 65,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 66,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 67,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 68,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 69,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 70,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 71,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 72,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 73,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 74,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 75,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 76,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 77,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 78,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 79,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 80,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 81,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 82,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 83,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 84,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 85,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 86,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 87,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 88,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 89,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 90,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 91,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 92,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 93,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 94,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 95,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 96,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 97,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 98,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 99,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 100,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 101,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 102,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 103,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 104,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 105,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  },
+  {
+   "seed": 106,
+   "n_test": 93,
+   "crc": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "ltt": {
+    "lambda": 0.0,
+    "test_risk_on_pairs": 0.0,
+    "test_risk_all_tasks": 0.0
+   },
+   "b7_lambda0_risk": 0.0
+  }
+ ]
+}
