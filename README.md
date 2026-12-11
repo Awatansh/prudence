@@ -297,6 +297,7 @@ All experimental numbers are **100% deterministic and bit-for-bit reproducible o
 | [`docs/LOW_LEVEL_DESIGN.md`](docs/LOW_LEVEL_DESIGN.md)                     | every module, class, formula, and file format                                                    |
 | [`docs/BACKEND_AND_AGENTIC_DESIGN.md`](docs/BACKEND_AND_AGENTIC_DESIGN.md) | the LangGraph state machine, agentic patterns, server/observability API                          |
 | [`docs/NOVELTY.md`](docs/NOVELTY.md)                                       | the research contribution, claim by claim, mapped to code                                        |
+| [`docs/NOVELTY_V2.md`](docs/NOVELTY_V2.md) / [`docs/KPI_REPORT.md`](docs/KPI_REPORT.md) | v2 claims N1-N3 and the KPI table (2 of 10 PASS; planner scripted, no LLM run) |
 | [`docs/COMPARISON.md`](docs/COMPARISON.md)                                 | how RAA differs from UserBench, ToolSandbox, ClarifyBench, guardrail frameworks, ReAct/Reflexion |
 | [`docs/TESTING.md`](docs/TESTING.md)                                       | what the 44 tests check and how the simulation validates the research claims                     |
 | [`docs/TRUST_AND_REPRODUCIBILITY.md`](docs/TRUST_AND_REPRODUCIBILITY.md)   | where the numbers come from without APIs, how to verify every claim yourself                     |

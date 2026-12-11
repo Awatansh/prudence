@@ -1,3 +1,5 @@
+> v1 document. The v2 claims and their evidence status are in [NOVELTY_V2.md](NOVELTY_V2.md); the v1 four-way gate is not claimed as new there.
+
 # Novelty: What Is New Here, Claim by Claim
 
 *This document states the research contribution precisely, maps every claim to the code that implements it and the experiment that supports it — and is equally explicit about what is **not** novel.*
