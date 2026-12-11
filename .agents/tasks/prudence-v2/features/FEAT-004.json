@@ -1,0 +1,23 @@
+{
+    "steps":  [
+                  "Write experiments/v2/configs/frozen.yaml, calibrate.py, run.py; train estimators on train split only; measure kappa per CHECK type.",
+                  "Commit config and tag v2-freeze before any test-split run; log every test-split run with config hash, model id, date, raw trajectories.",
+                  "Run systems on AgentAbstain (\u003e=2 models if available), tau2 (B0,B1,B3,B7 first; \u003e=3 trials), DelegationBench, Razavi, pairs; ablations and alpha 0.05/0.10/0.20 curve; 50-failure tagged review per benchmark. State any subsampling with rate-limit evidence.",
+                  "Commit raw logs (size permitting) or manifests; never delete existing results."
+              ],
+    "id":  "FEAT-004",
+    "type":  "feat",
+    "description":  "M5+M6: calibration (CRC + LTT, kappa measurement, 100 re-splits, monotonicity share), freeze config + git tag, run B0-B7+UB, N1 comparisons, ablations, failure review. Depends on FEAT-003.",
+    "findings":  "",
+    "verification":  [
+                         "python -m pytest -q",
+                         "python experiments/v2/calibrate.py --resplits 100"
+                     ],
+    "blocked_reason":  null,
+    "acceptance_criteria":  [
+                                "every run dir has config hash, model id, date, trajectories",
+                                "monotonicity violation share and 100-resplit risk computed",
+                                "no test-split tuning (tag precedes runs)"
+                            ],
+    "status":  "pending"
+}

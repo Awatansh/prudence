@@ -1,0 +1,28 @@
+{
+    "build_command":  "pip install -e .[dev]",
+    "build_system":  "setuptools pyproject (src layout, package raa); pip install -e .[dev]; add numpy scikit-learn scipy",
+    "snapshot_or_generated_files":  "results/v2/* produced by experiments/v2/report.py; results/live/traces.jsonl is modified by dashboard, ignore",
+    "verification_instructions":  "See .agents/tasks/prudence-v2/kpi_checklist.md and plan.md; PRD at PRUDENCE_v2_PRD.pdf (read sections 5,10,12,Appendix A/B).",
+    "project_type":  "Python 3.12 research library (langgraph agent, flask dashboard) + experiments",
+    "language":  "Python",
+    "test_command":  "python -m pytest -q",
+    "environment_constraints":  "Windows PowerShell; never read/print/modify .env (use raa.llm make_llm which loads it); GEMINI_API_KEY only; pytest currently 44 pass; do not revert pre-existing uncommitted edits; do not delete results; no force push; external/ git-ignored",
+    "test_framework":  "pytest (tests/, addopts -q)",
+    "relevant_files":  [
+                           "PRUDENCE_v2_PRD.pdf",
+                           "src/raa/agent.py",
+                           "src/raa/llm.py",
+                           "src/raa/types.py",
+                           "src/raa/controller/policy.py",
+                           "src/raa/controller/signals.py",
+                           "src/raa/metrics.py",
+                           "src/raa/runner.py",
+                           "experiments/run_all.py",
+                           "tests/test_all.py",
+                           "docs/NOVELTY.md",
+                           "config.yaml"
+                       ],
+    "contribution_requirements":  "PRD 12.1: milestones in order, v1 stays runnable, new code in src/raa/v2, never read gold labels/factors/askable_facts/ambiguity_missing in controller code, never tune on test split, deviations to docs/DEVIATIONS.md, no number in docs unless script produced it",
+    "directory_structure":  "src/raa (v1), src/raa/v2 (new), experiments/v2, tests/v2, data/pairs, external (ignored), results/v2, docs",
+    "key_patterns":  "v1 controller in src/raa/controller/{policy,signals}.py; agent graph src/raa/agent.py; tasks YAML in tasks/ with TaskSpec in src/raa/types.py; experiments/run_all.py for v1; LLMClient/make_llm in src/raa/llm.py"
+}

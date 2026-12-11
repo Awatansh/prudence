@@ -1,0 +1,25 @@
+{
+    "steps":  [
+                  "Copy PRD Appendix A policy.py and calibrate.py verbatim; add tests/v2/test_ref.py = Appendix B.",
+                  "registry.py (tool flags; dependency graph; p_found=(s+1)/(n+2); unknown tool cautious), features.py (provenance, missing args, k=5 self-consistency, verbalised confidence, policy match).",
+                  "estimators.py: heuristic, logistic (sklearn L2 + isotonic), oracle (labelled upper bound). gate.py: gate(call, state)-\u003eDecision, fails closed, JSONL logging per FR7. baselines.py B0-B6.",
+                  "data/pairs/pairs.jsonl \u003e=48 pairs (env/user variants, PRD 12.3 schema); two independent labeller agents, agreement (Cohen kappa) script; disclose labellers are LLM agents in docs/DEVIATIONS.md.",
+                  "experiments/v2/bench_gate.py for K9; property test lookup never calls a write tool; commit."
+              ],
+    "id":  "FEAT-002",
+    "type":  "feat",
+    "description":  "M3+M4 core: pure gate library under src/raa/v2 (policy, calibrate, registry, features, estimators, gate, baselines B0-B6) and \u003e=48 source-shift pairs. Depends on FEAT-001 types.py. Sub-tasks (a)-(d) are independent file sets and may be built by parallel sub-agents.",
+    "findings":  "",
+    "verification":  [
+                         "python -m pytest tests/v2",
+                         "python experiments/v2/bench_gate.py"
+                     ],
+    "blocked_reason":  null,
+    "acceptance_criteria":  [
+                                "Appendix B 7 tests pass",
+                                "unknown tool -\u003e cautious defaults",
+                                "gate p95 \u003c=20ms, zero LLM calls in gate",
+                                "pairs \u003e=48 with agreement reported"
+                            ],
+    "status":  "pending"
+}

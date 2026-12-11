@@ -1,0 +1,13 @@
+{
+    "task_description":  "Implement PRUDENCE v2 PRD end to end with measured KPI evidence",
+    "status":  "pending",
+    "task_id":  "task-prudence-v2",
+    "blocked_reason":  null,
+    "feature_order":  [
+                          "FEAT-001",
+                          "FEAT-002",
+                          "FEAT-003",
+                          "FEAT-004",
+                          "FEAT-005"
+                      ]
+}

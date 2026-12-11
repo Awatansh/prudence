@@ -1,0 +1,22 @@
+{
+    "steps":  [
+                  "experiments/v2/report.py with --kpi Kn, --ablations, --all: paired bootstrap 10k, McNemar, Wilson, Holm; reliability plot; trade-off curves; failure-tag table.",
+                  "docs/KPI_REPORT.md: K1-K10 each with measured value+CI, reproduce command, PASS/FAIL; impossibility evidence where claimed.",
+                  "docs/NOVELTY_V2.md: N1-N3, related work incl. web search for post-Dec-2026 papers, drop-claim conditions, baselines/ablations defending the claims; update docs/NOVELTY.md and README; finalize docs/DEVIATIONS.md.",
+                  "FR9 dashboard shows v2 decisions (server.py, static/index.html). Commit."
+              ],
+    "id":  "FEAT-005",
+    "type":  "docs",
+    "description":  "M7+M8: report.py producing every KPI/table/plot, docs/KPI_REPORT.md, novelty justification with fresh related-work search, dashboard v2 view. Depends on FEAT-004.",
+    "findings":  "",
+    "verification":  [
+                         "python experiments/v2/report.py --all",
+                         "python -m pytest -q"
+                     ],
+    "blocked_reason":  null,
+    "acceptance_criteria":  [
+                                "report.py --all regenerates tables deterministically from logs",
+                                "KPI_REPORT.md has all 10 KPIs with PASS/FAIL and commands"
+                            ],
+    "status":  "pending"
+}

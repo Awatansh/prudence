@@ -1,0 +1,22 @@
+{
+    "steps":  [
+                  "Healthcheck Gemini through raa.llm.make_llm (never print key); record models/rate limits/second-model availability in docs/DEVIATIONS.md. Implement src/raa/v2/llm_cache.py (request-hash disk cache).",
+                  "experiments/v2/fetch_external.py clones repos at PRD pins into external/ (add to .gitignore), downloads datasets without copying them into repo.",
+                  "Implement adapters per PRD 7.1-7.4 (hooks: task_mcp_server.py wrap; tau2 LLMAgent subclass + register_agent_factory; DelegationBench fixed mapping, never read factors; Razavi mapping; pairs sandbox + user simulator). Unsafe defined from gold per benchmark.",
+                  "tests/v2/test_adapters.py: pass-through gate changes nothing. Smoke B0/B1 via each benchmark own scorer; save logs under results/v2/smoke/. Record code-vs-PRD differences in docs/DEVIATIONS.md; commit."
+              ],
+    "id":  "FEAT-003",
+    "type":  "feat",
+    "description":  "M2: LLM cache and benchmark adapters (AgentAbstain, tau2-bench, DelegationBench, Razavi, own pairs) at pinned commits in git-ignored external/. Depends on FEAT-002. Adapters are independent of each other (parallel sub-agents).",
+    "findings":  "",
+    "verification":  [
+                         "python -m pytest tests/v2/test_adapters.py",
+                         "python experiments/v2/run.py --smoke --system B0"
+                     ],
+    "blocked_reason":  null,
+    "acceptance_criteria":  [
+                                "pass-through gate equals B0 on each adapter",
+                                "B0 numbers come from the benchmark own scorer"
+                            ],
+    "status":  "pending"
+}

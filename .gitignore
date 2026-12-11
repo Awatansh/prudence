@@ -43,3 +43,9 @@ results/v2/dryrun/
 results/v2/dryrun_llm/
 results/v2/llm/*.err
 .agents/scratch/
+
+# Build metadata and local probe outputs
+*.egg-info/
+results/v2/*.err
+results/v2/*.out
+
