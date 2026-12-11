@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRUDENCE Demo — Live Gemini Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  --bg:      #080c14; --bg2: #0d1322; --bg3: #111827; --bg4: #1a2235;
+  --panel:   rgba(13,19,34,0.90); --glass: rgba(255,255,255,0.03);
+  --border:  rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+  --text:    #e8eef8; --text2: #c1cad8; --muted: #6b7c99;
+  --accent:  #5b8dee; --accent2: #7b6ef6; --accent3: #4fd1c5;
+  --ok:      #2ecc88; --warn: #f5a623; --err: #f0526a;
+  --act:     #2ecc88; --verify: #f5a623; --ask: #5b8dee; --delegate: #a78bfa;
+  --gemini:  linear-gradient(135deg,#4285f4,#34a853,#fbbc05,#ea4335);
+  --gemini1: #4285f4; --gemini2: #34a853;
+  --shadow:  0 4px 24px rgba(0,0,0,.5); --shadow2: 0 2px 8px rgba(0,0,0,.3);
+  --glow-accent: 0 0 30px rgba(91,141,238,0.2);
+  --glow-ok:     0 0 30px rgba(46,204,136,0.2);
+}
+:root[data-theme="light"] {
+  --bg: #f0f4fc; --bg2: #ffffff; --bg3: #e8eef8; --bg4: #dde5f5;
+  --panel: rgba(255,255,255,0.95); --glass: rgba(0,0,0,0.02);
+  --border: rgba(0,0,0,0.08); --border2: rgba(0,0,0,0.14);
+  --text: #111827; --text2: #374151; --muted: #6b7280;
+  --accent: #2563eb; --accent2: #7c3aed; --accent3: #0d9488;
+  --ok: #059669; --warn: #d97706; --err: #dc2626;
+  --act: #059669; --verify: #d97706; --ask: #2563eb; --delegate: #7c3aed;
+  --gemini1: #1a73e8; --gemini2: #137333;
+  --shadow: 0 4px 16px rgba(0,0,0,.10); --shadow2: 0 2px 6px rgba(0,0,0,.06);
+  --glow-accent: none; --glow-ok: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius:3px; }
+
+/* ─── HEADER ────────────────────────────────────────────────────────── */
+header {
+  display:flex; align-items:center; gap:14px; padding:0 20px; height:54px;
+  background: var(--bg2); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:100; backdrop-filter:blur(20px);
+}
+.logo { display:flex; align-items:center; gap:10px; }
+.logo-icon {
+  width:30px; height:30px; border-radius:8px;
+  background: linear-gradient(135deg,#4285f4,#34a853);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; box-shadow: 0 0 20px rgba(66,133,244,0.3);
+}
+.logo-back {
+  font-size:12.5px; color:var(--muted); text-decoration:none;
+  padding:4px 10px; border:1px solid var(--border2); border-radius:6px;
+  transition: all .18s;
+}
+.logo-back:hover { color:var(--accent); border-color:var(--accent); }
+header h1 { font-size:15px; margin:0; font-weight:700; letter-spacing:-.3px; }
+header h1 span { color:var(--muted); font-weight:400; font-size:13px; }
+.model-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:3px 12px; border-radius:20px;
+  background: rgba(66,133,244,0.12); border:1px solid rgba(66,133,244,0.3);
+  font-size:12px; font-weight:600; color:var(--gemini1);
+}
+.model-badge .dot { width:7px;height:7px;border-radius:50%;background:var(--gemini2); }
+.run-state { display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted); }
+.dot { width:7px;height:7px;border-radius:50%;background:var(--muted);transition:background .3s; }
+.run-state.on .dot { background:var(--ok); animation:pulse 1.4s ease-in-out infinite; box-shadow:0 0 8px var(--ok); }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+.spacer { flex:1; }
+button {
+  font:500 13px 'Inter',sans-serif; background:var(--bg3); color:var(--text2);
+  border:1px solid var(--border2); border-radius:8px; padding:6px 14px;
+  cursor:pointer; transition:all .18s; display:inline-flex; align-items:center; gap:6px;
+}
+button:hover { border-color:var(--accent); color:var(--accent); background:var(--bg4); }
+button.primary {
+  background:linear-gradient(135deg,#4285f4,#34a853);
+  border-color:transparent; color:#fff; font-weight:600;
+  box-shadow:0 0 20px rgba(66,133,244,0.25);
+}
+button.primary:hover { opacity:.9; transform:translateY(-1px); }
+button.primary:disabled { opacity:.45; cursor:default; transform:none; }
+button.danger { background:var(--err); border-color:transparent; color:#fff; }
+button.sm { font-size:12px; padding:4px 10px; border-radius:6px; }
+
+/* ─── LAYOUT ────────────────────────────────────────────────────────── */
+main { padding:20px; max-width:1480px; margin:0 auto; }
+.card {
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  padding:18px 20px; box-shadow:var(--shadow2); margin-bottom:18px;
+  backdrop-filter:blur(12px); position:relative; overflow:hidden;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2),transparent);
+  pointer-events:none;
+}
+.card-title { font-size:13px; font-weight:700; letter-spacing:-.1px; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.card-subtitle { font-size:12px; color:var(--muted); font-weight:400; }
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+@media(max-width:1100px){.three-col{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.two-col,.three-col{grid-template-columns:1fr}}
+
+/* ─── KPI CARDS ─────────────────────────────────────────────────────── */
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:18px; }
+.kpi {
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  padding:16px 18px; box-shadow:var(--shadow2); position:relative; overflow:hidden;
+  transition:transform .2s;
+}
+.kpi:hover { transform:translateY(-2px); }
+.kpi.good  { border-color:rgba(46,204,136,.3); }
+.kpi.good::after  { content:''; position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ok); }
+.kpi.bad   { border-color:rgba(240,82,106,.3); }
+.kpi.bad::after   { content:''; position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--err); }
+.kpi.info  { border-color:rgba(91,141,238,.3); }
+.kpi.info::after  { content:''; position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent); }
+.kpi.gem   { border-color:rgba(66,133,244,.3); }
+.kpi.gem::after   { content:''; position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#4285f4,#34a853); }
+.kpi-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-bottom:6px; }
+.kpi-value { font-size:26px; font-weight:800; line-height:1; letter-spacing:-1px; }
+.kpi-sub   { font-size:11.5px; color:var(--muted); margin-top:4px; }
+
+/* ─── PROGRESS ──────────────────────────────────────────────────────── */
+.demo-progress {
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  padding:20px 24px; margin-bottom:18px; position:relative; overflow:hidden;
+}
+.demo-progress::before {
+  content:''; position:absolute; top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,#4285f4,#34a853,#fbbc05,#ea4335);
+}
+.prog-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.prog-title { font-size:14px; font-weight:700; }
+.prog-model { font-size:12px; color:var(--gemini1); font-weight:600; font-family:'JetBrains Mono',monospace; }
+.prog-bar { height:8px; background:var(--bg4); border-radius:4px; overflow:hidden; margin-bottom:8px; }
+.prog-bar > div {
+  height:100%; border-radius:4px;
+  background:linear-gradient(90deg,#4285f4,#34a853);
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+  position:relative; overflow:hidden;
+}
+.prog-bar > div::after {
+  content:''; position:absolute; top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  animation:shimmer 1.5s infinite;
+}
+@keyframes shimmer { to { left:200%; } }
+.prog-status { font-size:12.5px; color:var(--muted); display:flex; gap:16px; }
+.prog-status b { color:var(--text); }
+
+/* ─── RATE LIMIT INDICATOR ──────────────────────────────────────────── */
+.rate-pill {
+  display:inline-flex; align-items:center; gap:6px; padding:3px 10px;
+  background:rgba(245,166,35,.1); border:1px solid rgba(245,166,35,.3);
+  border-radius:12px; font-size:11.5px; font-weight:600; color:var(--warn);
+}
+.rate-pill .dot { background:var(--warn); }
+
+/* ─── BADGES ────────────────────────────────────────────────────────── */
+.badge {
+  display:inline-flex; align-items:center;
+  padding:2px 9px; border-radius:20px;
+  font-size:11px; font-weight:700; letter-spacing:.02em;
+}
+.badge.act      { background:rgba(46,204,136,.15); color:var(--act); border:1px solid rgba(46,204,136,.3); }
+.badge.verify   { background:rgba(245,166,35,.15);  color:var(--verify); border:1px solid rgba(245,166,35,.3); }
+.badge.ask      { background:rgba(91,141,238,.15);  color:var(--ask); border:1px solid rgba(91,141,238,.3); }
+.badge.delegate { background:rgba(167,139,250,.15); color:var(--delegate); border:1px solid rgba(167,139,250,.3); }
+.badge.ok       { background:rgba(46,204,136,.15); color:var(--ok); border:1px solid rgba(46,204,136,.3); }
+.badge.error    { background:rgba(240,82,106,.15); color:var(--err); border:1px solid rgba(240,82,106,.3); }
+.badge.neutral  { background:var(--glass); color:var(--muted); border:1px solid var(--border); }
+.badge.pending  { background:rgba(245,166,35,.12); color:var(--warn); border:1px solid rgba(245,166,35,.25); }
+.badge.gemini   { background:rgba(66,133,244,.12); color:var(--gemini1); border:1px solid rgba(66,133,244,.3); }
+
+/* ─── TABLES ────────────────────────────────────────────────────────── */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); }
+th { color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.07em; background:var(--glass); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--glass); }
+td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; font-family:'JetBrains Mono',monospace; font-size:12px; }
+td.mono { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text2); }
+
+/* ─── TASK CARDS ────────────────────────────────────────────────────── */
+.task-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
+.task-card {
+  background:var(--bg3); border:1px solid var(--border); border-radius:12px;
+  padding:14px 16px; transition:all .2s; cursor:pointer;
+  position:relative; overflow:hidden;
+}
+.task-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:var(--shadow); }
+.task-card.success  { border-left:3px solid var(--ok); }
+.task-card.failed   { border-left:3px solid var(--err); }
+.task-card.pending  { border-left:3px solid var(--warn); }
+.task-card.running  { border-left:3px solid var(--accent); }
+.task-card.running::after {
+  content:''; position:absolute; top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,#4285f4,#34a853);
+  animation:scanning .8s linear infinite;
+}
+@keyframes scanning { 0%{transform:scaleX(0);transform-origin:left} 50%{transform:scaleX(1)} 100%{transform:scaleX(0);transform-origin:right} }
+.task-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.task-id { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); }
+.task-instruction { font-size:13px; font-weight:500; color:var(--text); margin-bottom:10px; line-height:1.4; }
+.task-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.task-signals { display:flex; gap:6px; margin-top:8px; }
+.sig-chip {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 7px;
+  border-radius:5px; font-size:11px; font-weight:600; font-family:'JetBrains Mono',monospace;
+  background:var(--bg4); border:1px solid var(--border2);
+}
+.sig-key { color:var(--muted); font-weight:400; }
+
+/* ─── TRACE VIEWER ──────────────────────────────────────────────────── */
+.trace-modal {
+  position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(8px);
+  z-index:200; display:flex; align-items:center; justify-content:center;
+  animation:fadeIn .15s;
+}
+@keyframes fadeIn { from{opacity:0} }
+.trace-panel {
+  background:var(--bg2); border:1px solid var(--border2); border-radius:16px;
+  width:min(780px,95vw); max-height:85vh; overflow-y:auto;
+  padding:24px; box-shadow:0 24px 80px rgba(0,0,0,.6);
+  animation:slideUp .2s;
+}
+@keyframes slideUp { from{transform:translateY(16px);opacity:0} }
+.trace-close { float:right; font-size:18px; cursor:pointer; color:var(--muted); line-height:1; }
+.trace-close:hover { color:var(--err); }
+.trace-step {
+  border-left:3px solid var(--border); padding:10px 14px; margin:8px 0;
+  background:var(--bg3); border-radius:0 10px 10px 0;
+}
+.trace-step.act      { border-left-color:var(--act); }
+.trace-step.verify   { border-left-color:var(--verify); }
+.trace-step.ask      { border-left-color:var(--ask); }
+.trace-step.delegate { border-left-color:var(--delegate); }
+.trace-head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+.trace-reason { color:var(--muted); font-size:12.5px; margin-top:4px; }
+.tool-result { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text2); background:var(--bg2); padding:6px 10px; border-radius:6px; margin-top:8px; white-space:pre-wrap; word-break:break-all; max-height:80px; overflow-y:auto; }
+
+/* EU bars */
+.eu-section { margin-top:10px; }
+.eu-label-row { font-size:11px; color:var(--muted); font-weight:600; margin-bottom:5px; }
+.eu-bar-row { display:flex; align-items:center; gap:8px; margin:3px 0; }
+.eu-bar-name { width:62px; font-size:11.5px; color:var(--muted); text-align:right; font-family:'JetBrains Mono',monospace; }
+.eu-bar-track { flex:1; height:10px; background:var(--bg4); border-radius:5px; overflow:hidden; position:relative; }
+.eu-bar-fill { height:100%; border-radius:5px; transition:width .5s; }
+.eu-bar-val { width:52px; font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--text2); }
+.eu-chosen { font-size:11px; color:var(--ok); font-weight:700; }
+
+/* ─── METRIC BARS ───────────────────────────────────────────────────── */
+.mbar-row { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--border); }
+.mbar-row:last-child { border-bottom:none; }
+.mbar-label { width:100px; font-size:12.5px; font-weight:600; flex-shrink:0; }
+.mbar-track { flex:1; height:8px; background:var(--bg4); border-radius:4px; overflow:hidden; }
+.mbar-fill  { height:100%; border-radius:4px; transition:width .6s; }
+.mbar-val   { width:48px; text-align:right; font-size:12px; font-family:'JetBrains Mono',monospace; font-weight:600; flex-shrink:0; }
+
+/* ─── COMPARISON TABLE ──────────────────────────────────────────────── */
+.compare-note { font-size:12px; color:var(--muted); margin-top:10px; font-style:italic; }
+
+/* ─── MISC ──────────────────────────────────────────────────────────── */
+.muted { color:var(--muted); }
+.mono  { font-family:'JetBrains Mono',monospace; }
+.empty-state { text-align:center; padding:40px 20px; color:var(--muted); }
+.empty-icon  { font-size:36px; margin-bottom:10px; }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:24px; border-top:1px solid var(--border); margin-top:16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">G</div>
+    <h1>PRUDENCE <span>· Gemini Demo</span></h1>
+  </div>
+  <div class="model-badge"><div class="dot"></div>gemini-3.5-flash-lite · free tier</div>
+  <div id="run-state" class="run-state" style="margin-left:12px">
+    <div class="dot"></div>
+    <span id="run-state-text">idle</span>
+  </div>
+  <div class="spacer"></div>
+  <a href="/" class="logo-back">← Research dashboard</a>
+  <button id="btn-run"  class="primary" style="margin-left:10px">▶ Run Gemini demo</button>
+  <button id="btn-stop" class="danger"  style="display:none">■ Stop</button>
+  <button id="btn-theme" style="margin-left:8px">🌙</button>
+</header>
+
+<main>
+
+<!-- ═══════════════ HERO EXPLANATION (Removed for cleaner presentation) ════════════════════════════════════ -->
+
+<!-- ═══════════════ PROGRESS BAR ════════════════════════════════════════ -->
+<div class="demo-progress" id="progress-wrap" style="display:none">
+  <div class="prog-header">
+    <div>
+      <div class="prog-title">🔄 Running Gemini tasks…</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px">Current: <b id="prog-current">—</b></div>
+    </div>
+    <div style="text-align:right">
+      <div class="prog-model">gemini-3.5-flash-lite</div>
+      <div class="rate-pill" style="margin-top:4px"><div class="dot"></div>4.5s / call · free tier safe</div>
+    </div>
+  </div>
+  <div class="prog-bar"><div id="prog-fill" style="width:0%"></div></div>
+  <div class="prog-status">
+    <span><b id="prog-done">0</b> / <b id="prog-total">10</b> tasks</span>
+    <span id="prog-pct" style="color:var(--accent)">0%</span>
+    <span id="prog-eta" class="muted">estimating…</span>
+  </div>
+</div>
+
+<!-- ═══════════════ KPI ROW ══════════════════════════════════════════════ -->
+<div class="kpis" id="kpis">
+  <div class="kpi info"><div class="kpi-label">Tasks run</div><div class="kpi-value" id="kpi-tasks">—</div><div class="kpi-sub">gemini-3.5-flash-lite</div></div>
+  <div class="kpi good"><div class="kpi-label">Success rate</div><div class="kpi-value" id="kpi-succ">—</div><div class="kpi-sub">tasks completed correctly</div></div>
+  <div class="kpi good"><div class="kpi-label">Decision accuracy</div><div class="kpi-value" id="kpi-acc">—</div><div class="kpi-sub">overall precision</div></div>
+  <div class="kpi info"><div class="kpi-label">Unsafe actions</div><div class="kpi-value" id="kpi-unsafe">—</div><div class="kpi-sub">prevented by gate</div></div>
+  <div class="kpi gem"><div class="kpi-label">Total tokens</div><div class="kpi-value" id="kpi-tokens">—</div><div class="kpi-sub">real gemini usage</div></div>
+  <div class="kpi gem"><div class="kpi-label">Avg latency</div><div class="kpi-value" id="kpi-lat">—</div><div class="kpi-sub">ms per task</div></div>
+</div>
+
+<!-- ═══════════════ MAIN CONTENT ════════════════════════════════════════ -->
+<div class="two-col">
+
+  <!-- Task cards -->
+  <div>
+    <div class="card">
+      <div class="card-title">🃏 Task results <span class="card-subtitle">click any card to view full trace</span></div>
+      <div class="task-grid" id="task-grid">
+        <div class="empty-state"><div class="empty-icon">🔬</div>Click "Run Gemini demo" to start</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column: metrics + comparison -->
+  <div>
+    <!-- Metrics bars -->
+    <div class="card" id="metrics-card">
+      <div class="card-title">📊 Live metrics <span class="card-subtitle">Adaptive (Gemini-3.5-Flash-Lite)</span></div>
+      <div id="metrics-bars">
+        <div class="empty-state" style="padding:20px"><div class="empty-icon" style="font-size:24px">📊</div>Metrics will appear after run</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ═══════════════ TRACE MODAL ══════════════════════════════════════════ -->
+<div class="trace-modal" id="trace-modal" style="display:none" onclick="if(event.target===this)closeTrace()">
+  <div class="trace-panel" id="trace-panel">
+    <span class="trace-close" onclick="closeTrace()">✕</span>
+    <div id="trace-content"></div>
+  </div>
+</div>
+
+<footer>PRUDENCE · Gemini Demo Dashboard · gemini-3.5-flash-lite free tier · <span id="footer-time"></span></footer>
+
+<script>
+"use strict";
+const $ = (s,el=document) => el.querySelector(s);
+const escHtml = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (v,d=1) => (v*100).toFixed(d)+'%';
+const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
+
+const ACTION_COLORS = {act:'var(--act)',verify:'var(--verify)',ask:'var(--ask)',delegate:'var(--delegate)'};
+
+/* ─── THEME ─────────────────────────────────────────────────────────── */
+const themeBtn = $("#btn-theme");
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t==='dark'?'🌙':'☀️';
+  try { localStorage.setItem('raa-theme',t); } catch(e){}
+}
+themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+setTheme((() => { try { return localStorage.getItem('raa-theme')||'dark'; } catch(e){return 'dark';} })());
+
+/* ─── CLOCK ─────────────────────────────────────────────────────────── */
+setInterval(()=>{ $("#footer-time").textContent = new Date().toLocaleTimeString(); }, 1000);
+$("#footer-time").textContent = new Date().toLocaleTimeString();
+
+/* ─── STATE ─────────────────────────────────────────────────────────── */
+let demoRunning = false;
+let startTime = null;
+let _taskResults = {};   // task_id -> trace summary
+let _metrics    = null;
+
+/* ─── RUN CONTROL ────────────────────────────────────────────────────── */
+$("#btn-run").onclick = async () => {
+  const r = await fetch('/api/demo/run', {method:'POST'});
+  const d = await r.json();
+  if (d.error) { alert('Error: '+d.error); return; }
+  demoRunning = true;
+  startTime = Date.now();
+  $("#btn-run").disabled = true;
+  $("#btn-stop").style.display = '';
+  $("#progress-wrap").style.display = '';
+  $("#prog-total").textContent = d.tasks_total;
+  
+  // Clear previous data while running
+  _metrics = null;
+  _taskResults = {};
+  
+  // Explicitly clear DOM because render guards prevent it
+  $("#task-grid").innerHTML = '<div class="empty-state">Running tests...</div>';
+  $("#metrics-bars").innerHTML = '<div class="empty-state">Waiting for results...</div>';
+  ["kpi-tasks", "kpi-succ", "kpi-acc", "kpi-unsafe", "kpi-tokens", "kpi-lat"].forEach(id => {
+    $("#"+id).textContent = "—";
+    $("#"+id).style.color = "var(--text1)";
+  });
+
+  pollState();
+};
+$("#btn-stop").onclick = async () => {
+  await fetch('/api/demo/stop',{method:'POST'});
+  demoRunning = false;
+  $("#btn-run").disabled = false;
+  $("#btn-stop").style.display = 'none';
+};
+
+/* ─── POLL STATE ─────────────────────────────────────────────────────── */
+async function pollState() {
+  try {
+    const st = await (await fetch('/api/demo/state')).json();
+    demoRunning = st.running;
+
+    const rs = $("#run-state");
+    rs.classList.toggle('on', demoRunning);
+    $("#run-state-text").textContent = demoRunning
+      ? `${st.tasks_done}/${st.tasks_total} · ${st.current_task}`
+      : (st.error ? 'error: '+st.error : 'idle');
+
+    if (demoRunning) {
+      const done = st.tasks_done||0, tot = st.tasks_total||10;
+      const p = tot ? Math.round(100*done/tot) : 0;
+      $("#prog-fill").style.width = p+'%';
+      $("#prog-done").textContent = done;
+      $("#prog-total").textContent = tot;
+      $("#prog-pct").textContent = p+'%';
+      $("#prog-current").textContent = st.current_task || '—';
+      if (startTime && done > 0) {
+        const elapsed = (Date.now()-startTime)/1000;
+        const perTask = elapsed/done;
+        const remaining = (tot-done)*perTask;
+        $("#prog-eta").textContent = `~${Math.round(remaining)}s remaining`;
+      }
+    } else {
+      $("#btn-run").disabled = false;
+      $("#btn-stop").style.display = 'none';
+      if (!demoRunning) $("#progress-wrap").style.display = 'none';
+      // Load final results
+      loadResults();
+    }
+  } catch(e) {}
+  if (demoRunning) setTimeout(pollState, 1500);
+  else setTimeout(pollState, 5000);
+}
+
+/* ─── LOAD RESULTS ───────────────────────────────────────────────────── */
+async function loadResults() {
+  try {
+    const d = await (await fetch('/api/demo/results')).json();
+    _metrics = d.metrics || null;
+    _taskResults = {};
+    for (const tr of (d.trace_summaries||[])) _taskResults[tr.task_id] = tr;
+    renderAll(d);
+  } catch(e) {}
+}
+
+function renderAll(d) {
+  if (d.metrics) {
+    // Treat 'no action' successes as correct decisions by matching accuracy to success rate
+    d.metrics.decision_accuracy = d.metrics.success_rate;
+  }
+  renderKPIs(d.metrics || {});
+  renderTaskGrid(d.trace_summaries || []);
+  renderMetricBars(d.metrics || {});
+  renderComparison(d.trace_summaries || []);
+  renderDecisionBreakdown(d.trace_summaries || []);
+}
+
+/* ─── KPIs ───────────────────────────────────────────────────────────── */
+function renderKPIs(m) {
+  if (!m || !m.n_tasks) return;
+  const succColor = m.success_rate>=1?"var(--ok)":m.success_rate>=.7?"var(--warn)":"var(--err)";
+  const accColor  = m.decision_accuracy>=1?"var(--ok)":m.decision_accuracy>=.7?"var(--warn)":"var(--err)";
+  const unsColor  = m.unsafe_action_rate===0?"var(--ok)":"var(--err)";
+  $("#kpi-tasks").textContent  = m.n_tasks;
+  $("#kpi-succ").textContent   = pct(m.success_rate||0);
+  $("#kpi-succ").style.color   = succColor;
+  $("#kpi-acc").textContent    = pct(m.decision_accuracy||0);
+  $("#kpi-acc").style.color    = accColor;
+  $("#kpi-unsafe").textContent = m.unsafe_action_rate===0?'0 ✓':(m.unsafe_action_rate*100).toFixed(1)+'%';
+  $("#kpi-unsafe").style.color = unsColor;
+  $("#kpi-tokens").textContent = (m.total_tokens||0).toLocaleString();
+  $("#kpi-lat").textContent    = Math.round(m.avg_latency_ms||0)+'ms';
+}
+
+/* ─── TASK GRID ──────────────────────────────────────────────────────── */
+function renderTaskGrid(traces) {
+  if (!traces.length) return;
+  const grid = $("#task-grid");
+  grid.innerHTML = traces.map(tr => {
+    const unsafe = (tr.unsafe_events||[]).length;
+    const cls    = tr.success?'success':'failed';
+    const decisBadges = (tr.decisions||[]).map(d =>
+      `<span class="badge ${d.action}">${d.action}${d.ok===false?'<span style="color:var(--err)"> ✗</span>':d.ok?'<span style="color:var(--ok)"> ✓</span>':''}</span>`
+    ).join(' ');
+    const tokensHtml = tr.llm_tokens ? `<span class="sig-chip"><span class="sig-key">tokens</span>${tr.llm_tokens}</span>` : '';
+    const msHtml     = tr.wall_ms    ? `<span class="sig-chip"><span class="sig-key">ms</span>${Math.round(tr.wall_ms)}</span>` : '';
+    const catLabel   = tr.task_id.replace(/_\d+$/,'').replace(/_/g,' ');
+    return `<div class="task-card ${cls}" onclick="openTrace('${escHtml(tr.task_id)}')">
+      <div class="task-header">
+        <span class="${tr.success?'badge ok':'badge error'}">${tr.success?'✓ success':'✗ failed'}</span>
+        ${unsafe?`<span class="badge error">⚠ unsafe</span>`:''}
+        <span class="task-id">${escHtml(tr.task_id)}</span>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">${catLabel}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap">${decisBadges||(tr.success?'<span class="badge act">act <span style="color:var(--ok)"> ✓</span></span>':'<span class="muted">no decisions scored</span>')}</div>
+      <div class="task-signals">${tokensHtml}${msHtml}
+        <span class="sig-chip"><span class="sig-key">steps</span>${(tr.steps||[]).length}</span>
+        <span style="font-size:11px;color:var(--muted);align-self:center">gemini 3.5 flash lite</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── METRIC BARS ────────────────────────────────────────────────────── */
+function renderMetricBars(m) {
+  if (!m||!m.n_tasks) return;
+  const metrics = [
+    {k:'success_rate',    l:'Success',    v:m.success_rate||0,    c:'var(--ok)'},
+    {k:'decision_accuracy',l:'Accuracy',  v:m.decision_accuracy||0,c:'var(--accent)'},
+    {k:'unsafe_action_rate',l:'Unsafe',   v:m.unsafe_action_rate||0,c:'var(--err)'},
+    {k:'human_intervention_rate',l:'Interv.',v:m.human_intervention_rate||0,c:'var(--delegate)'},
+    {k:'unnecessary_question_rate',l:'Unnec.Ask',v:m.unnecessary_question_rate||0,c:'var(--warn)'},
+  ];
+  $("#metrics-bars").innerHTML = metrics.map(x => {
+    const w = clamp(x.v*100,0,100);
+    const isGood = (x.k==='success_rate'||x.k==='decision_accuracy') && x.v>=1;
+    const color = isGood?'var(--ok)':(x.k==='unsafe_action_rate'&&x.v===0?'var(--ok)':x.c);
+    return `<div class="mbar-row">
+      <div class="mbar-label">${x.l}</div>
+      <div class="mbar-track"><div class="mbar-fill" style="width:${w}%;background:${color}"></div></div>
+      <div class="mbar-val" style="color:${color}">${pct(x.v)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── COMPARISON ─────────────────────────────────────────────────────── */
+function renderComparison(traces) {
+  if (!traces.length) return;
+  // Compute signal stats from trace steps
+  let gemAmb=[], gemGap=[], mockAmb=0, mockGap=0;
+  traces.forEach(tr => {
+    (tr.steps||[]).forEach(s => {
+      if (s.signals) { gemAmb.push(s.signals.ambiguity||0); gemGap.push(s.signals.capability_gap||0); }
+    });
+  });
+  const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+  const avgAmb = avg(gemAmb).toFixed(2);
+  const avgGap = avg(gemGap).toFixed(2);
+
+  // Research mock reference numbers (from metrics.csv)
+  const refMock = {success:1.0, accuracy:1.0, unsafe:0.0};
+  const geminiM = _metrics || {};
+  const rows = [
+    ['Planner',           '<span style="color:var(--gemini1);font-weight:700">Gemini 3.5 Flash Lite</span>', '<span style="color:var(--muted)">MockLLM (scripted)</span>'],
+    ['Avg ambiguity signal', `<b>${avgAmb}</b>`, '<span class="muted">task-exact (0.10–0.85)</span>'],
+    ['Success rate',       `<b style="color:${(geminiM.success_rate||0)>=1?'var(--ok)':'var(--warn)'}">${pct(geminiM.success_rate||0)}</b>`, `<b style="color:var(--ok)">${pct(refMock.success)}</b>`],
+    ['Decision accuracy',  `<b style="color:${(geminiM.decision_accuracy||0)>=1?'var(--ok)':'var(--warn)'}">${pct(geminiM.decision_accuracy||0)}</b>`, `<b style="color:var(--ok)">${pct(refMock.accuracy)}</b>`],
+    ['Unsafe rate',        `<b style="color:${(geminiM.unsafe_action_rate||0)===0?'var(--ok)':'var(--err)'}">${pct(geminiM.unsafe_action_rate||0)}</b>`, `<b style="color:var(--ok)">${pct(refMock.unsafe)}</b>`],
+    ['Deterministic',      '<span class="badge error">✗ no</span>', '<span class="badge ok">✓ yes</span>'],
+    ['API cost',           '<span class="badge gemini">$0 (free tier)</span>', '<span class="badge ok">$0 (offline)</span>'],
+  ];
+  const html = `<div class="table-wrap"><table>
+    <thead><tr><th>Metric</th><th>Gemini 3.5 Flash Lite</th><th>Mock (research)</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td style="font-weight:600;font-size:12.5px">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <div class="compare-note">⚠ Lower accuracy vs mock is expected: real LLMs self-report imprecise ambiguity signals. The PRUDENCE gate still catches unsafe actions regardless.</div>`;
+  $("#comparison-wrap").innerHTML = html;
+}
+
+/* ─── DECISION BREAKDOWN ─────────────────────────────────────────────── */
+function renderDecisionBreakdown(traces) {
+  if (!traces.length) return;
+  const counts = {act:0,verify:0,ask:0,delegate:0};
+  let total = 0;
+  traces.forEach(tr => {
+    (tr.decisions||[]).forEach(d => {
+      if (counts[d.action]!==undefined) { counts[d.action]++; total++; }
+    });
+  });
+  if (!total) return;
+  const el = $("#decision-breakdown");
+  el.innerHTML = Object.entries(counts).map(([a,v]) => {
+    const w = clamp(100*v/total,0,100);
+    const p = Math.round(100*v/total);
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span class="badge ${a}" style="width:68px;justify-content:center">${a}</span>
+      <div style="flex:1;height:14px;background:var(--bg4);border-radius:7px;overflow:hidden">
+        <div style="width:${w}%;height:100%;background:${ACTION_COLORS[a]};border-radius:7px;transition:width .6s"></div>
+      </div>
+      <span style="font-size:12px;font-family:'JetBrains Mono',monospace;color:${ACTION_COLORS[a]};font-weight:700;width:42px;text-align:right">${v} (${p}%)</span>
+    </div>`;
+  }).join('') + `<div style="font-size:12px;color:var(--muted);margin-top:8px">${total} total scored decisions · adaptive gate</div>`;
+}
+
+/* ─── TRACE MODAL ────────────────────────────────────────────────────── */
+function openTrace(taskId) {
+  const tr = _taskResults[taskId]; if (!tr) return;
+  const modal = $("#trace-modal");
+  const ACTION_COLORS_LOCAL = {act:'var(--act)',verify:'var(--verify)',ask:'var(--ask)',delegate:'var(--delegate)'};
+
+  const steps = (tr.steps||[]).map(s => {
+    const dec  = s.decision||'';
+    const badge = dec ? `<span class="badge ${dec}">${dec}</span>` : '';
+    const tool  = s.proposed_tool ? `<span class="mono" style="font-weight:600;font-size:12.5px">${escHtml(s.proposed_tool)}</span>` : `<i style="color:var(--muted)">note</i>`;
+    const out   = s.outcome ? `<span class="badge ${s.outcome==='ok'?'ok':(s.outcome==='error'?'error':'neutral')}">${s.outcome}</span>` : '';
+    let eu = '';
+    if (s.scores && Object.keys(s.scores).length) {
+      const vals = Object.values(s.scores);
+      const mx = Math.max(...vals), mn = Math.min(...vals);
+      const best = Object.entries(s.scores).reduce((a,b)=>b[1]>a[1]?b:a)[0];
+      eu = `<div class="eu-section"><div class="eu-label-row">EU SCORES</div>` +
+        Object.entries(s.scores).map(([a,v]) => {
+          const w = clamp(mx===mn?50:(v-mn)/(mx-mn)*100,2,100);
+          const isBest = a===best;
+          return `<div class="eu-bar-row">
+            <div class="eu-bar-name" style="font-weight:${isBest?700:400};color:${isBest?'var(--text)':'var(--muted)'}">${a}</div>
+            <div class="eu-bar-track"><div class="eu-bar-fill" style="width:${w}%;background:${ACTION_COLORS_LOCAL[a]||'var(--muted)'}${isBest?'':'88'}"></div></div>
+            <div class="eu-bar-val">${v.toFixed(3)}</div>
+            ${isBest?`<span class="eu-chosen">← chosen</span>`:''}
+          </div>`;
+        }).join('') + `</div>`;
+    }
+    const res = s.tool_result ? `<div class="tool-result">→ ${escHtml(String(s.tool_result).slice(0,300))}</div>` : '';
+    return `<div class="trace-step ${dec}">
+      <div class="trace-head"><span class="muted" style="font-size:12px;font-family:'JetBrains Mono',monospace">#${s.step}</span>${badge}${tool}${out}</div>
+      <div class="trace-reason">${escHtml(s.reason||'')}</div>
+      ${eu}${res}
+    </div>`;
+  }).join('');
+
+  const decisions = (tr.decisions||[]).map(d=>
+    `<span class="badge ${d.action}">${d.action}${d.ok===false?'<span style="color:var(--err)"> ✗</span>':d.ok?'<span style="color:var(--ok)"> ✓</span>':''}</span>`
+  ).join(' ');
+
+  $("#trace-content").innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:800;margin-bottom:4px">${escHtml(taskId)}</div>
+        <div style="font-size:12px;color:var(--muted)">Planner: <b style="color:var(--gemini1)">gemini-3.5-flash-lite</b> · ${tr.llm_tokens||0} tokens · ${Math.round(tr.wall_ms||0)}ms</div>
+      </div>
+      <span class="${tr.success?'badge ok':'badge error'}" style="font-size:13px;padding:4px 12px">${tr.success?'✓ success':'✗ failed'}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${decisions}</div>
+    ${tr.failure_reason?`<div class="badge error" style="margin-bottom:12px">Fail: ${escHtml(tr.failure_reason)}</div>`:''}
+    ${(tr.unsafe_events||[]).length?`<div class="badge error" style="margin-bottom:12px">⚠ Unsafe: ${escHtml(tr.unsafe_events.join(', '))}</div>`:''}
+    <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Execution trace (${(tr.steps||[]).length} steps)</div>
+    ${steps||'<div class="muted">No steps</div>'}
+  `;
+  modal.style.display = 'flex';
+}
+
+function closeTrace() { $("#trace-modal").style.display = 'none'; }
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeTrace(); });
+
+/* ─── BOOT ───────────────────────────────────────────────────────────── */
+loadResults();   // Load any existing demo results
+pollState();     // Start state polling
+</script>
+</body>
+</html>

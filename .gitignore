@@ -49,3 +49,8 @@ results/v2/llm/*.err
 results/v2/*.err
 results/v2/*.out
 
+
+# Runtime output from the live server and demo (regenerated on each run)
+results/live/traces.jsonl
+results/demo/
+

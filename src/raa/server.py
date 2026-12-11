@@ -1,18 +1,26 @@
 """Flask server exposing the RAA experiment, live events, and traces.
 
-API
----
+API (research)
+--------------
 GET  /                          -> dashboard (single-page, light/dark mode)
 GET  /api/state                 -> global state (running? / current task)
 POST /api/run                   -> start a run sweep (systems x tasks) in background
-                                    body: {systems?, task_ids?} (task_ids omits tasks from the sweep)
 POST /api/stop                  -> stop the current run
-GET  /api/tasks                 -> task catalog with ground truth (optionally ?system=)
-GET  /api/events?after=<seq>    -> incremental event stream (decisions, tools, ...)
+GET  /api/tasks                 -> task catalog with ground truth
+GET  /api/events?after=<seq>    -> incremental event stream
 GET  /api/snapshots             -> live aggregates per system
-GET  /api/results               -> saved experiment metrics (results/main/metrics.csv)
-GET  /api/traces/<system>/<task_id> -> one run trace (live or from results/main/traces.jsonl)
+GET  /api/results               -> saved experiment metrics
+GET  /api/traces/<system>/<task_id> -> one run trace
 GET  /api/plots                 -> available plot images
+
+API (demo - Gemini live)
+------------------------
+GET  /demo                      -> demo dashboard (gemini-1.5-flash live run)
+GET  /api/demo/state            -> demo run state
+POST /api/demo/run              -> start Gemini demo run (10 curated tasks)
+POST /api/demo/stop             -> stop demo run
+GET  /api/demo/results          -> demo metrics + per-task trace summaries
+GET  /api/demo/trace/<task_id>  -> single task trace from demo run
 """
 from __future__ import annotations
 
@@ -261,8 +269,109 @@ def serve_plot(name: str):
     return Response(path.read_bytes(), mimetype="image/png")
 
 
+# ---------------------------------------------------------------------------
+# Demo: Gemini live run
+# ---------------------------------------------------------------------------
+_demo_lock  = threading.Lock()
+_demo_state: dict = {
+    "running":      False,
+    "tasks_done":   0,
+    "tasks_total":  0,
+    "current_task": "",
+    "error":        "",
+    "last_result":  None,   # populated when done
+    "stop_flag":    [False],
+}
+
+
+def _demo_runner_thread() -> None:
+    from raa.demo_runner import run_demo, DEMO_TASK_IDS
+
+    def _progress(tid, idx, total, status):
+        with _demo_lock:
+            _demo_state.update(current_task=tid, tasks_done=idx, tasks_total=total)
+
+    with _demo_lock:
+        stop_flag = _demo_state["stop_flag"]
+
+    try:
+        result = run_demo(on_progress=_progress, stop_flag=stop_flag)
+        with _demo_lock:
+            _demo_state["last_result"] = result
+    except Exception as e:
+        with _demo_lock:
+            _demo_state["error"] = f"{type(e).__name__}: {e}"
+    finally:
+        with _demo_lock:
+            _demo_state.update(running=False, current_task="")
+
+
+@app.get("/demo")
+def demo_page() -> Response:
+    p = STATIC_DIR / "demo.html"
+    if not p.exists():
+        return Response("demo.html not found", 404)
+    return p.read_text(encoding="utf-8"), 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.get("/api/demo/state")
+def api_demo_state():
+    with _demo_lock:
+        st = dict(_demo_state)
+    st.pop("stop_flag", None)
+    st.pop("last_result", None)
+    return jsonify(st)
+
+
+@app.post("/api/demo/run")
+def api_demo_run():
+    with _demo_lock:
+        if _demo_state["running"]:
+            return jsonify({"error": "demo run already in progress"}), 409
+        from raa.demo_runner import DEMO_TASK_IDS, load_tasks as _lt
+        n = len([t for t in DEMO_TASK_IDS if t in _lt()])
+        sf = [False]
+        _demo_state.update(
+            running=True, tasks_done=0, tasks_total=n,
+            current_task="", error="", stop_flag=sf,
+        )
+    th = threading.Thread(target=_demo_runner_thread, daemon=True)
+    th.start()
+    return jsonify({"ok": True, "tasks_total": n, "model": "gemini-1.5-flash"})
+
+
+@app.post("/api/demo/stop")
+def api_demo_stop():
+    with _demo_lock:
+        _demo_state["stop_flag"][0] = True
+        _demo_state["running"]      = False
+    return jsonify({"ok": True})
+
+
+@app.get("/api/demo/results")
+def api_demo_results():
+    from raa.demo_runner import load_demo_results
+    # Return in-memory result if available
+    with _demo_lock:
+        live = _demo_state.get("last_result")
+    if live:
+        return jsonify(live)
+    return jsonify(load_demo_results())
+
+
+@app.get("/api/demo/trace/<task_id>")
+def api_demo_trace(task_id: str):
+    from raa.demo_runner import load_demo_results
+    data = load_demo_results()
+    for tr in data.get("trace_summaries", []):
+        if tr.get("task_id") == task_id:
+            return jsonify(tr)
+    return jsonify({"error": "trace not found"}), 404
+
+
 def main() -> None:
-    print("RAA dashboard: http://127.0.0.1:5001")
+    print("RAA dashboard:  http://127.0.0.1:5001")
+    print("Gemini demo:    http://127.0.0.1:5001/demo")
     app.run(host="127.0.0.1", port=5001, debug=False, threaded=True)
 
 
