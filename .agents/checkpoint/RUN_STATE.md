@@ -14,7 +14,7 @@ All background jobs were stopped on user order. Every finished LLM call is in th
 | gemma-4-31b-it | AgentAbstain planner | 439 / 526 | ~2 tasks/min | stopped; aa_exec + calibration done for the 439 (218 pairs); tagged v2.2-freeze-gemma-4-31b-it but NOT replayed | `powershell -File experiments/v2/llm_queue.ps1 gemma-4-31b-it 8 "agentabstain delegationbench"` then `$env:PYTHONUTF8=1; external\venv-aa\Scripts\python.exe experiments/v2/llm_agent.py aa_exec gemma-4-31b-it 4` |
 | gemma-4-31b-it | DelegationBench | 0 / 149 | | not started | in the queue command above |
 | gemma-4-31b-it | pairs | 96 / 96 | | complete | none |
-| openai/gpt-oss-120b (Groq, "strong hosted") | AgentAbstain planner, pre-declared 110-pair subset | 62 / 220 tasks | ~1.3 tasks/min (Groq 8,000 TPM) | stopped | `powershell -File experiments/v2/llm_queue.ps1 openai/gpt-oss-120b 4 "agentabstain delegationbench pairs" 110` |
+| openai/gpt-oss-120b (Groq, "strong hosted") | AgentAbstain planner, pre-declared 110-pair subset | 63 / 220 tasks | ~1.3 tasks/min (Groq 8,000 TPM) | stopped | `powershell -File experiments/v2/llm_queue.ps1 openai/gpt-oss-120b 4 "agentabstain delegationbench pairs" 110` |
 | openai/gpt-oss-20b (Groq, "small open") | same | 66 / 220 tasks | ~1.3 tasks/min | stopped | `powershell -File experiments/v2/llm_queue.ps1 openai/gpt-oss-20b 4 "agentabstain delegationbench pairs" 110` |
 | tau2 airline live, agent gemma-4-26b, user gemma-4-31b | K4, B0 then B7 then B1, 20 tasks x 1 trial | 0 / 60 sims (live3_* save dirs, task 2 was in progress) | ~0 (TPM thrash) | stopped | `powershell -File experiments/v2/tau2_live.ps1 1` (uses --auto-resume), then `external\venv-tau2\Scripts\python experiments\v2\tau2_collect.py 1` |
 

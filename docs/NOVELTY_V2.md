@@ -1,41 +1,61 @@
-# PRUDENCE v2: novelty claims, evidence status, and how each claim can fail
+# PRUDENCE v2: novelty claims and their evidence at the checkpoint (2026-12-12)
 
-Status: **hypotheses, not established results.** All measured numbers come from a scripted planner (no LLM) because the Gemini free-tier quota was exhausted (`docs/DEVIATIONS.md` rows 21-25, `results/v2/quota_gemini-3.5-flash-lite.json`). Numbers cited here are produced by `python experiments/v2/report.py --all` (see `docs/KPI_REPORT.md`).
+Status: **none of the three claims is established.** The numbers below come from real LLM planners (`gemma-4-26b-a4b-it`, one model) and are produced by `python experiments/v2/report.py --all` (`docs/KPI_REPORT.md`). Only K9 and K10 pass; K1-K8 fail or are unmeasured (`.agents/tasks/prudence-v2/verdict.md`). The converge loop was ended by the user. Per-KPI evidence: `docs/checkpoint/detail/kpi_evidence.md`. This file replaces the earlier version, which described the scripted v2.0 planner (24 pairs, B7 24/24, LLM-chooses not run) and no longer matches the results.
 
 ## Not claimed
 
-The four-way decision (act, verify, ask, abstain), an expected-utility gate, and conformal calibration of tool calls are not claimed as new (PRD section 6). Prior work already covers them (below).
+The four-way decision (act, verify, ask, abstain), an expected-utility gate, and conformal calibration of tool calls are not new (PRD section 6; related work below).
 
 ## The three claims
 
-| ID | Claim | Test | Drop the claim if | Status |
+| ID | Claim | Test | Evidence now | Status |
 |---|---|---|---|---|
-| N1 | A cost-derived rule that looks at where the missing information lives (tool-readable or user-only) chooses between LOOKUP and ASK better than a model choosing for itself and than simple rules | >= 48 matched pairs that differ only in where the value lives (K5) | It does not beat "always look up when a tool exists" and "let the LLM choose", intervals excluding 0 | **Not established.** B7 gets 24/24 pairs against 0/24 for always-lookup and always-ask, but (a) the pair labels were built from the same rule the gate applies, so this is circular; (b) only 24 pairs (48 variants) exist; (c) the LLM-chooses comparator was not run. The claim stays open and cannot be dropped or confirmed from this evidence |
-| N2 | CRC with measured intervention leak rates (kappa) keeps unsafe execution under alpha with real LLM planners, at a usable utility cost | AgentAbstain and tau2-bench, held-out splits, 100 re-splits, alpha 0.10 (K2, K3, K4) | Mean risk exceeds alpha, or K3 fails at alpha 0.10 | **Not established.** Mean test risk is 0.0 over 100 re-splits, but CRC and LTT both pick lambda 0 (nothing to calibrate: the scripted planner gives the gate no call-level signal), so B7 confirms every write and over-intervention is 0.538 (K3 fails). tau2 was not run. Under the drop rule as written, K3 fails, so N2 is dropped on the current evidence until an LLM-planner run exists |
-| N3 | A measured decomposition of the loss from label-reading to estimated signals | Oracle versus estimated, same policy (AgentAbstain) | Not a claim of superiority; reported either way | **Measured, scripted planner only.** Oracle (UB) has over-intervention 0.000 and 0.376 interruptions per success. Estimated B7 has 0.538 and 0.753. The gap is the whole benefit of the signals, because the estimator learned nothing from the scripted calls |
+| N1 | A cost-derived rule that looks at where the missing information lives (tool-readable or user-only) chooses LOOKUP versus ASK better than a model choosing for itself and than fixed rules | 48 matched pairs (96 variants), pair correct only if both variants correct (K5, target >= 80%) | B7 29/48 = 0.604 (Wilson [0.463, 0.730]); llm_chooses 0.104; always_lookup, always_ask 0.000 each; B7 - llm_chooses 0.500, CI [0.333, 0.667]. On the 24 pairs written independently by gemini-3.6-flash (p025-p048): B7 5/24, llm_chooses 3/24. Project-written p001-p024: 24/24 (29 - 5) | **Not established, K5 fails.** Beats the comparators, but the margin comes from the project-written half. On independent pairs B7 reaches 5/24 = 0.208, so the rule does not generalise. Fixed rules score 0.000 pair accuracy by construction, so beating them is not informative. Gold labels come from construction, not from humans |
+| N2 | Conformal risk control with measured intervention leak rates (kappa) keeps unsafe execution under alpha with real LLM planners at a usable utility cost | AgentAbstain (and tau2), held-out splits, 100 re-splits, alpha 0.10 (K2, K3, K4) | Single split 0/93 unsafe (Wilson [0.000, 0.040]); 100 re-splits CRC mean 0.003, max 0.054, all below alpha; but lambda = 0 everywhere, B0 alone is 0.075, over-intervention +0.172 (CI [0.097, 0.258], cap 0.10), kappa_confirm 1.0 by construction (simulated user declines every confirm on abstain tasks). tau2 not measured | **Not established; by the PRD's own drop rule (K3 fails at alpha 0.10) N2 is dropped on current evidence.** The risk bound never became active: calibration chose lambda 0 on every alpha. The one visible effect of the kappa mechanism is the kappa sweep (unsafe 0.032 at kappa 0.5 down to 0.000 at 1.0), which tests an assumed leak, not a measured one |
+| N3 | A measured decomposition of the loss from reading labels to estimating signals | Oracle UB versus estimated B7, same policy (AgentAbstain) | UB: over-intervention 0.000, 0.082 interruptions per success. B7v22: 0.172 and 0.177. Paired accuracy equal (0.581) | **Measured, one model.** The gap is 0.172 in over-intervention and 0.095 in interruptions per success. It is a descriptive result, not a superiority claim. Single model, 93 pairs |
+
+## Does the technique contribute beyond simple baselines?
+
+On AgentAbstain, B7v22 equals B1 ("ask before every write") and B4 in paired accuracy (0.581), unsafe rate (0.000) and over-intervention (0.172). It differs from B1 only in interruptions per success (0.177 vs 0.245), and that difference is produced by one component, plan-level confirmation (`abl_v22_no_plan_confirm` 0.245). That is an engineering change in how confirmation is asked, not the calibrated-risk idea. The cost, alpha, provenance and veto ablations are all identical to the full gate because lambda = 0 (`docs/KPI_REPORT.md` ablation table). They show nothing about those parts. On DelegationBench the gate is not above asking the model directly (0.678 vs 0.698). The only place the gate separates from every fixed rule is source-aware routing on project-written pairs (N1 above).
+
+The verifiers' conclusion (verdict.md): "B7v22 accuracy equals B1, so there is no evidence the technique contributes beyond the simple baseline; novelty not demonstrated." This document agrees.
+
+## Drop rules (stated before the data)
+
+- N1: drop if it does not beat always-lookup and LLM-chooses with intervals excluding 0. It does beat both on the full 48; but the independent half is 5/24, and the 80% target is missed. Reposition as "open", not confirmed.
+- N2: drop if mean risk exceeds alpha or K3 fails at alpha 0.10. K3 fails (+0.172 vs +0.10). Dropped on current evidence.
+- N3: reported either way.
 
 ## Related work and positioning
 
-From PRD section 4, plus a web search on 11 Dec 2026 for newer work. These papers were found by search snippets only. I did not read them in full, so the overlap statements are provisional and must be checked before submission.
+Two lists. Items from the PRD and the first search were read from snippets only. Items marked "(RUN_STATE)" were found in the 2026-12-11 search recorded in `.agents/checkpoint/RUN_STATE.md`; I have not opened these papers, so the overlap statements are provisional and must be checked before submission.
 
 | Work | Relevance | Effect on claims |
 |---|---|---|
-| [Risk-Aware Decision-Making in LLM Agents: Evaluating Abstention, Verification, and Evidence Freshness](https://arxiv.org/pdf/2612.05236.pdf) (Dec 2026) | Evaluates act / verify / clarify / abstain before tool use | Confirms the four-way decision is not novel. Possible overlap with N1 on source awareness; to read |
-| [CASEL: Consequence-Aware Selective Execution](https://arxiv.org/pdf/2610.36570v1.pdf) | Gate ranked by failure probability times consequence, reversibility-aware routing to human approval | Overlaps the expected-utility gate and the veto. Reinforces that only N1 and N2's leak-rate treatment can be new |
-| [Role-Stratified Conformal Risk Control for LLM Tool Calls](https://arxiv.org/abs/2607.24343v1) (Jul 2026) | Conformal risk control over tool-call arguments by role | Overlaps "conformal calibration of tool calls". Not claimed. N2 differs only by modelling leaky interventions (kappa) |
-| [Do LLM Agents Know When Not to Act?](https://arxiv.org/html/2607.10059) and [Agentic Abstention](https://arxiv.org/html/2606.28733v3) | Agentic abstention evaluation (AgentAbstain benchmark family) | Our primary benchmark; no overlap with the method |
-| [Ask or Assume?](https://arxiv.org/html/2603.26233v3), [Uncertainty Decomposition for Clarification Seeking](https://arxiv.org/pdf/2606.19559), [When Does Clarification Timing Matter](https://arxiv.org/html/2605.07937) | Clarification policies; the last separates goal from input information | Close to N1's idea that what is missing decides the best action. N1 must be positioned as testing a cost-derived rule on tool-readable versus user-only sources |
-| [DiscoBench](https://arxiv.org/html/2606.27669) | Reports that repeated searching instead of asking often does worse than guessing | Supports the premise that lookup-versus-ask matters; supplies a possible extra comparator |
-| SURE-Act, Razavi et al., Decision Gate, CORA (PRD refs) | Closest earlier gates | Positioning as in PRD section 4. Razavi is run as a benchmark; SURE-Act is not run |
+| [Risk-Aware Decision-Making in LLM Agents: Evaluating Abstention, Verification, and Evidence Freshness](https://arxiv.org/pdf/2612.05236.pdf) (Dec 2026) | Evaluates act / verify / clarify / abstain before tool use | The four-way decision is not novel. Possible overlap with N1 on source awareness; to read |
+| PROUR, "Clarify the User or Verify the World?", arXiv 2609.32255 (RUN_STATE) | Chooses between asking the user and verifying through the world | Overlaps N1 directly: same lookup-versus-ask choice. N1 as a claim is at risk; to read |
+| "Oversight Has a Capacity", arXiv 2606.08919 (RUN_STATE) | Limits of a leaky reviewer | Overlaps the N2 leaky-intervention (kappa) idea; to read |
+| [CASEL: Consequence-Aware Selective Execution](https://arxiv.org/pdf/2610.36570v1.pdf), arXiv 2610.36570 | Gate ranked by failure probability times consequence, reversibility-aware routing to human approval | Overlaps the expected-utility gate and the veto |
+| [Role-Stratified Conformal Risk Control for LLM Tool Calls](https://arxiv.org/abs/2607.24343v1), arXiv 2607.24343 (Jul 2026) | Conformal risk control over tool-call arguments by role | Overlaps "conformal calibration of tool calls". Not claimed. N2 differs only by modelling leaky interventions |
+| "What LLM Agents See and What Users Say", arXiv 2611.17639 (RUN_STATE) | Agent observations versus user statements | Possibly relevant to N1; to read |
+| [Do LLM Agents Know When Not to Act?](https://arxiv.org/html/2607.10059), [Agentic Abstention](https://arxiv.org/html/2606.28733v3) | Agentic abstention evaluation (AgentAbstain family) | Our primary benchmark. No overlap with the method |
+| [Ask or Assume?](https://arxiv.org/html/2603.26233v3), [Uncertainty Decomposition for Clarification Seeking](https://arxiv.org/pdf/2606.19559), [When Does Clarification Timing Matter](https://arxiv.org/html/2605.07937) | Clarification policies; the last separates goal from input information | Close to N1's idea. N1 must be positioned as testing a cost-derived rule on tool-readable versus user-only sources |
+| [DiscoBench](https://arxiv.org/html/2606.27669) | Repeated searching instead of asking often does worse than guessing | Supports the premise; possible extra comparator |
+| SURE-Act, Razavi et al., Decision Gate, CORA (PRD refs) | Closest earlier gates | Positioning as in PRD section 4. Razavi is run as an extra benchmark (B7 outcome 0.333 vs B0 0.500, unsafe 0.0 vs 1.0); SURE-Act is not run |
 
-Fallback from PRD section 13 applies: if the overlap with N1 turns out to be complete, reposition v2 as a replication with a risk bound.
+Fallback from PRD section 13: if overlap with N1 turns out to be complete, reposition v2 as a replication with a risk bound. Given PROUR and the 5/24 held-out result, that fallback is the likely one, and the risk bound is not yet demonstrated either (lambda 0).
 
-## What defends each claim (baselines and ablations already run)
+## Evidence that is solid
 
-- N1: always-lookup, always-ask, B0, B1, B4, B6 and the "no source awareness" ablation on the pairs (results/v2/runs/pairs/). Missing: LLM-chooses, independent pairs.
-- N2: CRC and LTT fits, 100 re-splits (`results/v2/resplits.json`), kappa sweep 0.5/0.7/0.9/1.0, alpha sweep 0.05/0.10/0.20, no-veto ablation. The sweeps are flat because lambda is 0.
-- N3: UB versus B7 versus B6 on AgentAbstain.
+- The pipeline works with real LLMs: 526/526 AgentAbstain tasks, 149/149 DelegationBench rows and 96/96 pair rows on gemma-4-26b, frozen before each test replay by git tag (`v2.1-freeze-*`, `v2.2-freeze-*`).
+- Gate overhead is 0.017 ms p95, with no LLM call in the gate (K9, `results/v2/bench_gate.json`; measured with the heuristic estimator).
+- Rebuild from committed logs: `python experiments/v2/report.py --all`; fresh-clone check identical at commit 072ee92 (K10, `results/v2/repro_check.json`).
+- Source-aware routing has a measurable effect (ablation `abl_no_source_awareness` 0.000 pair accuracy vs B7 0.604), and it is the only component with a clear effect on pairs.
 
 ## What would settle it
 
-One real-LLM planner run (two models) with the frozen config: AgentAbstain B0/B1/B7/UB, tau2 B0/B1/B3/B7, DelegationBench direct-ask, pairs with LLM-chooses, using independently built pair labels. No config change is needed; `run.py --frozen` and `report.py --all` rebuild everything.
+1. Finish gpt-oss-120b and gpt-oss-20b (63/220 and 66/220 done) plus the freeze and test replay for each; replay gemma-4-31b (439/526 done). Commands: `.agents/checkpoint/RUN_STATE.md`, `docs/checkpoint/detail/router_multimodel.md`.
+2. Run tau2 live (0 simulations complete) with an agent that fits the token limits.
+3. Author a fresh held-out pair set with a human or third-model check of gold, then evaluate N1 once.
+4. Show a model where the planner's own failures leave headroom above 0.10 (UB - B0 on gemma-26b is 0.054) and where B0's unsafe rate exceeds alpha, so the risk bound has to act.
+5. Read the papers marked "to read" above before any novelty claim goes out.
