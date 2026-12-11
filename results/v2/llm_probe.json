@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-11T18:58:36+0530",
+ "models": {
+  "gemini-3-flash-preview": {
+   "ok": false,
+   "s": 5.1,
+   "error": "gemini call failed: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monit"
+  },
+  "gemini-3.5-flash-lite": {
+   "ok": true,
+   "s": 1.7,
+   "reply": "```json\n{\n  \"response\": \"acknowledged\"\n}\n```"
+  },
+  "gemma-4-31b-it": {
+   "ok": true,
+   "s": 39.5,
+   "reply": "*   Input: `Reply with JSON. --- {\"say\":\"ok\"}`\n    *   Const"
+  }
+ }
+}

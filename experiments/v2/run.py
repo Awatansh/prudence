@@ -1,4 +1,4 @@
-"""Experiment runner. FEAT-003 scope: --smoke (scripted planner, no LLM) per benchmark through its own scorer.
+﻿"""Experiment runner. FEAT-003 scope: --smoke (scripted planner, no LLM) per benchmark through its own scorer.
 
   python experiments/v2/run.py --smoke --system B0      # also B1, B7
 Writes results/v2/smoke/<bench>_<system>.json (config, date, per-item rows). Smoke numbers use a scripted
@@ -87,11 +87,17 @@ BENCH = {"agentabstain": smoke_agentabstain, "delegationbench": smoke_delegation
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--smoke", action="store_true", required=True)
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--frozen", action="store_true", help="test-split runs under the v2-freeze tag (frozen_runs.py)")
     ap.add_argument("--system", default="B0", choices=["B0", "B1", "B4", "B6", "B7"])
     ap.add_argument("--bench", default="all")
     ap.add_argument("--n", type=int, default=20, help="pairs/scenarios per benchmark (0 = all)")
     a = ap.parse_args()
+    if a.frozen:
+        import frozen_runs
+        return frozen_runs.main(a.bench)
+    if not a.smoke:
+        ap.error("pass --smoke or --frozen")
     OUT.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     for name, fn in BENCH.items():
