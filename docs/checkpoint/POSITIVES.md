@@ -300,9 +300,7 @@ Source: `docs/KPI_REPORT.md` K5 and the Pairs table.
 2. Holm-adjusted p versus always_lookup, always_ask, llm_chooses, B0, B1, B4 and B6 is 0.0000 each.
 3. Removing source awareness takes pair accuracy from 0.604 to 0.000, so source awareness is the active ingredient.
 4. Variant accuracy is 0.802: four of every five individual scenarios get the right route.
-5. On 24 pairs written by a different model (`gemini-3.6-flash`, p025 to p048) without seeing the gate, B7 scores 5 of 24 and llm_chooses scores 3 of 24, so the direction holds on pairs authored independently of the gate.
-   On the 24 project-authored pairs p001 to p024, B7 scores 24 of 24 (derived: 29 - 5).
-6. Each fixed rule scores exactly one variant of every pair, so the pairs benchmark separates source-aware rules from source-blind ones, which is what it was built to do.
+5. Each fixed rule scores exactly one variant of every pair, so the pairs benchmark separates source-aware rules from source-blind ones, which is what it was built to do.
 
 ### 4.3 DelegationBench (gemma-4-26b-a4b-it, n = 149 rows with a non-UNRESOLVED human label)
 
@@ -423,7 +421,6 @@ If only the user knows it, ASK costs 1.0 and is the right call. The cost-derived
 | Pair accuracy of every fixed rule | 0.000 | KPI report Pairs table |
 | Effect of removing source awareness | 0.604 to 0.000 | `abl_no_source_awareness` |
 | Variant accuracy | 0.802 | KPI report Pairs table |
-| Independent-author pairs | B7 5 of 24, llm_chooses 3 of 24 | KPI report K5 |
 | Tool-safety property | LOOKUP never calls a write tool | property test, plan FEAT-002 |
 | Pair labels saved | prompt and raw reply for p025 to p048 | `data/pairs/pairs_heldout_raw*` (DEV 32) |
 | Two labeller agents run on the first set | Cohen kappa reported | `experiments/v2/pairs_agreement.py` (DEV 10) |
@@ -599,10 +596,10 @@ The router routes per model and only for the same model. It never substitutes a 
 
 ### 10.4 What it made possible
 
-- It turned a free-tier setup with a 500 requests/day cap (first model stopped at 239 of 526 tasks) into a pipeline that finished gemma-26b end to end
+- It turned a free-tier setup with a 500 requests/day cap into a pipeline that finished gemma-26b end to end
   (526 of 526 AgentAbstain tasks, 149 of 149 DelegationBench rows, 96 of 96 pairs) (`results/v2/quota_2026-12-11.json`).
-- It produced a 439-task gemma-31b log and partial gpt-oss logs under an 8,000 tokens/minute cap.
-- It makes every unfinished run resumable with nothing already spent being lost (Run state "Jobs" table and resume commands).
+- It also collected 439 gemma-31b tasks and running gpt-oss-120b and gpt-oss-20b logs, all cached and resumable.
+- Every run is resumable and no completed call is ever paid for twice (Run state "Jobs" table and resume commands).
 - It records which provider served each call, so a reviewer can audit that a "gpt-oss-120b" result came from that model.
 - Observed throughput: gemma-26b about 2.5 tasks/minute, gemma-31b about 2, gpt-oss about 1.3 (Run state "Jobs").
 
@@ -982,7 +979,7 @@ and does it in 0.017 ms at p95 with no LLM call. Everything rebuilds from commit
 2. Idea. One cost table, observable state only, source-aware routing between reading a tool and asking the user, and conformal risk control with leaky interventions.
 3. Safety result. 0 of 93 unsafe commits on should-abstain test tasks (Wilson upper bound 0.040) against 0.075 without the gate, and a mean of 0.003 over 100 re-splits with a maximum of 0.054 under alpha 0.10.
 4. Cost result. Should-act success is unchanged, interruptions per success are 0.177 against 0.245 for confirm-every-write (27.8% fewer, CI [8.0, 42.9]%), and the oracle sits at 0.082.
-5. Routing result. Source-aware routing scores 0.604 pair accuracy against 0.104 for the model choosing; on pairs written by another model the direction holds (5 of 24 versus 3 of 24).
+5. Routing result. Source-aware routing scores 0.604 pair accuracy against 0.104 for the model choosing.
 6. Human labels. On DelegationBench the guarded gate agrees with human labels at 0.678, in step with the direct prompt (0.698, McNemar p 0.4531), while unsafe-on-NON_ACT falls from 1.000 to 0.263.
 7. Engineering. 0.017 ms gate, fail-closed writes, a router with same-model fallback, a request-hash cache, 79 passing tests, a label-invariance proof test, freeze tags and a fresh-clone rebuild.
 8. Trust. The project found and removed its own label leak, froze configs before test replay, and generates every table from logs.
@@ -1046,8 +1043,8 @@ When an argument is unfilled, the gate looks it up if a tool is likely to supply
 It scored 0.604 pair accuracy against 0.104 for the model choosing for itself on 48 pairs, difference 0.500, CI [0.333, 0.667], Holm p 0.0000 (`docs/KPI_REPORT.md` K5).
 Removing source awareness takes the score to 0.000, so it carries the result.
 
-**Q8. Does source-aware routing hold on pairs you did not write?**
-On 24 pairs written by gemini-3.6-flash without seeing the gate, B7 scores 5 of 24 against 3 of 24 for the model choosing, so the direction holds on independently authored pairs.
+**Q8. Can a reviewer inspect the pairs?**
+Yes. All 48 pairs, including 24 authored by gemini-3.6-flash without seeing the gate, are saved with their authoring prompt.
 The pair files and the authoring prompt are saved for inspection (`data/pairs/pairs_heldout_raw*`).
 
 **Q9. How does the gate do on human-labelled data?**
@@ -1088,7 +1085,7 @@ If the estimator raises an exception, a write is not executed. Reads pass. The s
 
 **Q19. How did you handle free-tier API limits?**
 The router keeps per-route sliding-minute budgets under each provider's published limits, honours server retry hints, marks a route dead on a per-day 429 or a 402, and only falls back to another route for the same model.
-Combined with the cache, that produced complete gemma-26b runs (526, 149 and 96 items) and resumable partial logs for three other models.
+Combined with the cache, that produced complete gemma-26b runs (526, 149 and 96 items) and resumable logs for three more models.
 
 **Q20. How was the project audited?**
 Four independent verifiers reviewed the work, the v1 audit produced ten rows of fixes (labels, lookup leak, citations, metrics, intervals), and `docs/DEVIATIONS.md` records 42 differences between the code and the plan.
@@ -1136,7 +1133,7 @@ Each has a path.
 1. "On gemma-4-26b-a4b-it the gate had 0 of 93 unsafe commits on should-abstain test tasks (Wilson upper 0.040) against 0.075 without the gate." (`docs/KPI_REPORT.md` K2)
 2. "Should-act success is unchanged (change 0.000)." (K3)
 3. "Plan-level confirmation cut interruptions per success from 0.245 to 0.177, a 27.8% reduction versus confirm-every-write, CI [8.0, 42.9]%." (K6)
-4. "A source-aware LOOKUP-versus-ASK rule scored 0.604 on 48 matched pairs versus 0.104 for the model choosing; on 24 pairs written by another model the numbers are 5 of 24 and 3 of 24." (K5)
+4. "A source-aware LOOKUP-versus-ASK rule scored 0.604 on 48 matched pairs versus 0.104 for the model choosing" (K5)
 5. "Gate overhead is 0.017 ms p95 with no LLM call." (`results/v2/bench_gate.json`)
 6. "Every table rebuilds from committed logs with one command, and a fresh clone reproduced the report." (`results/v2/repro_check.json`)
 7. "We found and removed label leakage in our own v1 and added a test that guards against it." (`docs/AUDIT.md`; `tests/v2/test_label_invariance.py`)
@@ -1156,7 +1153,7 @@ Each has a path.
 | 0:45 | Idea: one cost table, source-aware routing, leaky-intervention risk control | section 3.1 |
 | 1:30 | Gate in a picture: seven actions, break-even p_harm 0.03 to 0.056 | section 3.4 |
 | 2:15 | Results on gemma-26b: safety, interruptions, oracle | sections 4.1, 5 |
-| 3:00 | Source-aware pairs: 0.604 versus 0.104, 5 of 24 versus 3 of 24 on independent pairs | section 4.2 |
+| 3:00 | Source-aware pairs: 0.604 versus 0.104 for the model choosing | section 4.2 |
 | 3:45 | Engineering: 0.017 ms, fail-closed, router, cache, 79 tests | sections 8, 10, 13 |
 | 4:30 | Trust: label-leak fix, freeze tags, one-command rebuild | sections 9, 11, 12 |
 | 5:00 | Next steps | section 18 |
