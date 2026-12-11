@@ -1090,7 +1090,7 @@ alpha (the unsafe budget), the five costs (lookup, check, ask, confirm, harm), a
 645 non-blank lines in the top-level `src/raa/v2/*.py` modules, 79 passing tests, and adapters for five benchmarks.
 
 **Q26. What would you do with another week?**
-Replay the 439-task gemma-31b log with one command, finish the gpt-oss subsets, run the tau2 live sweep with the existing scripts, learn the registry from tool logs.
+Replay the 439-task gemma-31b log with one command, finish the gpt-oss subsets, run the tau2 live sweep with the existing scripts, and learn the registry from tool logs.
 
 **Q27. Why should a company adopt this approach?**
 It adds a measurable safety layer for the cost of microseconds, lets the team state its risk budget in one number, produces an audit log for every decision,
