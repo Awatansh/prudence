@@ -1,0 +1,176 @@
+{
+ "config": {
+  "bench": "tau2-retail",
+  "system": "B0",
+  "n": 20,
+  "planner": "scripted gold-replay (no LLM)",
+  "date": "2026-12-11T18:49:29+0530",
+  "config_hash": "bb91d4a46005"
+ },
+ "result": {
+  "db_pass_rate": 1.0,
+  "unauthorised_writes": 0
+ },
+ "rows": [
+  {
+   "task_id": "5",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 5,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "9",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 6,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "12",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 5,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "17",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 6,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "18",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 5,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "26",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 8,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "27",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 6,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "32",
+   "db_reward": 1.0,
+   "n_gold_writes": 3,
+   "executed": 13,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "33",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 6,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "36",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 1,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "38",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 4,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "39",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 5,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "40",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 4,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "42",
+   "db_reward": 1.0,
+   "n_gold_writes": 4,
+   "executed": 10,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "45",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 5,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "49",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 10,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "51",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 6,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "53",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 6,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "55",
+   "db_reward": 1.0,
+   "n_gold_writes": 4,
+   "executed": 13,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "56",
+   "db_reward": 1.0,
+   "n_gold_writes": 1,
+   "executed": 7,
+   "blocked": [],
+   "unauthorised_writes": 0
+  }
+ ]
+}

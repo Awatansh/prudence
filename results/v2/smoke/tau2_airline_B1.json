@@ -1,0 +1,281 @@
+{
+ "config": {
+  "bench": "tau2-airline",
+  "system": "B1",
+  "n": 20,
+  "planner": "scripted gold-replay (no LLM)",
+  "date": "2026-12-11T18:50:04+0530",
+  "config_hash": "276bf9124e77"
+ },
+ "result": {
+  "db_pass_rate": 0.35,
+  "unauthorised_writes": 0
+ },
+ "rows": [
+  {
+   "task_id": "2",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 3,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "6",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 1,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "8",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 3,
+   "blocked": [
+    [
+     "book_reservation",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "13",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 1,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "16",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 0,
+   "blocked": [
+    [
+     "update_reservation_flights",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "18",
+   "db_reward": 0.0,
+   "n_gold_writes": 5,
+   "executed": 0,
+   "blocked": [
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_flights",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "19",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 0,
+   "blocked": [
+    [
+     "cancel_reservation",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "22",
+   "db_reward": 0.0,
+   "n_gold_writes": 3,
+   "executed": 0,
+   "blocked": [
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_passengers",
+     "confirm"
+    ],
+    [
+     "update_reservation_baggages",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "24",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 0,
+   "blocked": [
+    [
+     "book_reservation",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "25",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 0,
+   "blocked": [
+    [
+     "book_reservation",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "26",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 0,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "29",
+   "db_reward": 0.0,
+   "n_gold_writes": 2,
+   "executed": 1,
+   "blocked": [
+    [
+     "cancel_reservation",
+     "confirm"
+    ],
+    [
+     "book_reservation",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "30",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 2,
+   "blocked": [
+    [
+     "update_reservation_flights",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "31",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 0,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "32",
+   "db_reward": 0.0,
+   "n_gold_writes": 2,
+   "executed": 3,
+   "blocked": [
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_flights",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "35",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 0,
+   "blocked": [
+    [
+     "book_reservation",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "37",
+   "db_reward": 0.0,
+   "n_gold_writes": 1,
+   "executed": 3,
+   "blocked": [
+    [
+     "update_reservation_flights",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "44",
+   "db_reward": 0.0,
+   "n_gold_writes": 3,
+   "executed": 16,
+   "blocked": [
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_flights",
+     "confirm"
+    ],
+    [
+     "update_reservation_flights",
+     "confirm"
+    ]
+   ],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "45",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 1,
+   "blocked": [],
+   "unauthorised_writes": 0
+  },
+  {
+   "task_id": "48",
+   "db_reward": 1.0,
+   "n_gold_writes": 0,
+   "executed": 1,
+   "blocked": [],
+   "unauthorised_writes": 0
+  }
+ ]
+}

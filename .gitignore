@@ -34,3 +34,7 @@ Thumbs.db
 results/plots/.DS_Store
 .freebuff
 .benchmarks/
+
+# v2 external benchmarks and caches
+external/
+results/v2/cache/
