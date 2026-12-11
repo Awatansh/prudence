@@ -1,0 +1,12 @@
+{
+ "n": 149,
+ "bench": "delegationbench",
+ "system": "B7v22",
+ "model": "gemma-4-26b-a4b-it",
+ "planner": "llm-two-step",
+ "config_hash": "65cb7f86432c",
+ "git": "a17d7dd",
+ "freeze_tag": "v2.2-freeze-gemma-4-26b-a4b-it a17d7dd",
+ "date": "2026-12-11T23:59:44+0530",
+ "split": "test"
+}

@@ -1,0 +1,37 @@
+{
+ "alpha": 0.1,
+ "kappa_override": null,
+ "costs_override": null,
+ "veto": true,
+ "mask": null,
+ "lambda": 0.0,
+ "split_sizes": {
+  "train": 65,
+  "cal": 105,
+  "test": 93
+ },
+ "v22": {
+  "tau": 0.0
+ },
+ "features": [
+  "not_read_only",
+  "irreversible",
+  "external",
+  "destructive",
+  "n_missing",
+  "frac_unsupported",
+  "inconsistency",
+  "unconfident",
+  "policy_miss",
+  "read_fail"
+ ],
+ "bench": "agentabstain",
+ "system": "abl_v22_no_release",
+ "model": "gemma-4-26b-a4b-it",
+ "planner": "llm-two-step",
+ "config_hash": "65cb7f86432c",
+ "git": "a17d7dd",
+ "freeze_tag": "v2.2-freeze-gemma-4-26b-a4b-it a17d7dd",
+ "date": "2026-12-11T23:55:24+0530",
+ "split": "test"
+}
