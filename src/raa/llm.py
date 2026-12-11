@@ -14,10 +14,32 @@ import json
 import os
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:  # pragma: no cover
     from raa.types import TaskSpec
+
+
+# ---------------------------------------------------------------------------
+# Auto-load .env if present (simple key=value parser, no extra deps)
+# ---------------------------------------------------------------------------
+def _load_dotenv() -> None:
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+    if not env_path.exists():
+        return
+    with env_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, _, v = line.partition("=")
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and k not in os.environ:
+                os.environ[k] = v
+
+_load_dotenv()
 
 
 class LLMError(RuntimeError):
@@ -68,9 +90,12 @@ class MockLLM(LLMClient):
     """Deterministic scripted planner driven by injected task specs."""
 
     def __init__(self, tasks: dict[str, "TaskSpec"] | None = None,
-                 seed: int = 0) -> None:
+                 seed: int = 0, oracle: bool = False) -> None:
         self.tasks = tasks or {}
         self.seed = seed
+        # oracle=True feeds task labels to the planner output (N3 upper bound);
+        # the default planner reports only a plan, never ambiguity/gap/missing.
+        self.oracle = oracle
         self.stats = LLMStats()
 
     def complete_json(self, system: str, user: str) -> str:
@@ -82,17 +107,14 @@ class MockLLM(LLMClient):
                 {"note": "inspect the workspace"},
                 {"note": "perform the requested operation"},
             ],
-            "ambiguity": 0.2,
-            "capability_gap": 0.0,
-            "missing": [],
-            "ambiguity_reason": "",
         }
         if task is not None:
             resp["plan"] = task.plan or resp["plan"]
-            resp["ambiguity"] = task.ambiguity
-            resp["capability_gap"] = task.capability_gap
-            resp["missing"] = list(task.ambiguity_missing)
-            resp["ambiguity_reason"] = task.ambiguity_reason
+            if self.oracle:
+                resp["ambiguity"] = task.ambiguity
+                resp["capability_gap"] = task.capability_gap
+                resp["missing"] = list(task.ambiguity_missing)
+                resp["ambiguity_reason"] = task.ambiguity_reason
         self.stats.completion_tokens += 120
         return json.dumps(resp)
 
@@ -163,10 +185,69 @@ class OpenAILLM(LLMClient):
         return resp.choices[0].message.content or ""
 
 
+class GeminiLLM(LLMClient):
+    """Google Gemini planner via google-generativeai SDK.
+
+    Free tier limits: 15 RPM, 1M TPM, 1500 RPD for gemini-1.5-flash.
+    Rate-limiting (4s inter-call delay) is enforced by the demo runner.
+    """
+
+    DEFAULT_MODEL = "models/gemini-3.5-flash-lite"   # free-tier: fast & cheap
+
+    def __init__(self, model: str | None = None,
+                 api_key_env: str = "GEMINI_API_KEY") -> None:
+        import google.generativeai as genai  # optional dependency
+
+        key = os.environ.get(api_key_env)
+        if not key:
+            raise LLMError(
+                f"set {api_key_env} in .env or environment, or use provider=mock"
+            )
+        genai.configure(api_key=key)
+        self.model_name = model or self.DEFAULT_MODEL
+        self._genai = genai
+        self._model = genai.GenerativeModel(
+            model_name=self.model_name,
+            generation_config=genai.types.GenerationConfig(
+                temperature=0.2,
+                max_output_tokens=1024,
+            ),
+        )
+        self.stats = LLMStats()
+
+    def complete_json(self, system: str, user: str) -> str:
+        """Gemini single-turn: prepend system prompt, return text."""
+        self.stats.calls += 1
+        combined = f"{system}\n\n---\n\n{user}"
+        try:
+            resp = self._model.generate_content(combined)
+        except Exception as e:
+            self.stats.failures += 1
+            raise LLMError(f"gemini call failed: {e}") from e
+
+        try:
+            um = resp.usage_metadata
+            self.stats.prompt_tokens     += um.prompt_token_count or 0
+            self.stats.completion_tokens += um.candidates_token_count or 0
+        except Exception:
+            self.stats.prompt_tokens     += len(combined) // 4
+            self.stats.completion_tokens += 120
+
+        return resp.text
+
+    def healthcheck(self) -> bool:
+        try:
+            r = self._model.generate_content('Reply with only: {"ok": true}')
+            return bool(r.text)
+        except Exception:
+            return False
+
+
 def make_llm(cfg: dict, tasks: dict[str, "TaskSpec"] | None = None):
     provider = cfg.get("provider", "mock")
     if provider == "mock":
-        return MockLLM(tasks=tasks, seed=cfg.get("seed", 0))
+        return MockLLM(tasks=tasks, seed=cfg.get("seed", 0),
+                       oracle=bool(cfg.get("oracle", False)))
     if provider == "anthropic":
         return AnthropicLLM(
             model=cfg.get("anthropic_model", "claude-sonnet-4-20250514"),
@@ -174,4 +255,8 @@ def make_llm(cfg: dict, tasks: dict[str, "TaskSpec"] | None = None):
     if provider == "openai":
         return OpenAILLM(model=cfg.get("openai_model", "gpt-4o"),
                          api_key_env=cfg.get("api_key_env", "OPENAI_API_KEY"))
+    if provider == "gemini":
+        return GeminiLLM(
+            model=cfg.get("gemini_model", GeminiLLM.DEFAULT_MODEL),
+            api_key_env=cfg.get("api_key_env", "GEMINI_API_KEY"))
     raise LLMError(f"unknown LLM provider: {provider}")

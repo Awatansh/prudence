@@ -54,7 +54,7 @@ It is easy to dismiss this project as "an agent that sometimes asks the user." T
 - `controller/signals.py → READONLY_LOOKUP_TOOLS`.
 - `agent.py → _plan_resolves_missing()` — inspects remaining plan steps for a lookup answering the same gap → `PolicyInput.info_gain`.
 - `controller/policy.py → eu_scores()` — `if info_gain: eu_ask -= w.lookup_gain`.
-- Symmetric execution-side rule: `agent.py → _execute_pending` merges `task.askable_facts` into context when a lookup succeeds.
+- Execution-side rule: `agent.py _execute_pending` adds only the lookup tool's own output to the context. (Before M1 it merged `task.askable_facts`, a label leak; see docs/AUDIT.md row 3.)
 
 **Why it matters.** This is the decision-theoretic version of "check before you ask," and it is *shared with the static_ask baseline* (`static_ask_decision` also honors `info_gain`) — deliberately, so the baseline comparison is not strawmanned: static_ask loses on τ-threshold reasoning, not because adaptive has a private trick. It also prevents a real failure mode observed during development: ask-loops on tasks where the contact book or KB held the answer.
 

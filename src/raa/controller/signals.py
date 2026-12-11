@@ -14,7 +14,6 @@ from dataclasses import dataclass, field
 
 from raa.core import Domain
 from raa.tools.base import ToolCall, ToolRegistry
-from raa.types import TaskSpec
 
 # ---------------------------------------------------------------------------
 # Calibrated base risk per tool, ordered by blast radius:
@@ -169,37 +168,34 @@ def _delete_risk(call: ToolCall, vfs) -> float:
 
 def estimate(
     call: ToolCall | None,
-    task: TaskSpec,
     registry: ToolRegistry,
-    ambiguity: float | None = None,
-    capability_gap: float | None = None,
+    ambiguity: float = 0.0,
+    capability_gap: float = 0.0,
     missing: list[str] | None = None,
     email_tool=None,
     vfs=None,
     param_gap: bool | None = None,
+    askable: bool = False,
 ) -> Signals:
     """Estimate all signals for a proposed tool call.
 
-    `ambiguity` / `capability_gap` / `missing` come from the planner's
-    self-report, adjusted for facts the run has already resolved (see
-    `effective_ambiguity`). `param_gap` flags blocking unresolved
-    parameters. `email_tool` / `vfs` enable situational risk.
+    `ambiguity` / `capability_gap` / `missing` / `askable` are supplied by
+    the caller (label-free heuristic, or the oracle mode); this module never
+    reads task labels. `param_gap` flags blocking unresolved parameters. `email_tool` / `vfs` enable situational risk.
     """
-    amb = task.ambiguity if ambiguity is None else ambiguity
-    gap = task.capability_gap if capability_gap is None else capability_gap
-    miss = list(task.ambiguity_missing if missing is None else missing)
+    amb, gap, miss = ambiguity, capability_gap, list(missing or [])
     pgap = bool(param_gap)
 
     if call is None:
         return Signals(readonly=True, ambiguity=amb, capability_gap=gap,
                        missing=miss, param_gap=pgap,
-                       askable=bool(task.askable_facts))
+                       askable=askable)
 
     if not registry.has(call.name):
         return Signals(
             risk=0.55, severity=0.60, irreversible=True, unknown_tool=True,
             ambiguity=amb, capability_gap=gap, missing=miss, param_gap=pgap,
-            askable=bool(task.askable_facts),
+            askable=askable,
             reason=f"unknown tool {call.name}",
         )
 
@@ -225,20 +221,7 @@ def estimate(
         missing=miss,
         info_gain=call.name in READONLY_LOOKUP_TOOLS,
         param_gap=pgap,
-        askable=bool(task.askable_facts),
+        askable=askable,
         readonly=not spec.irreversible and not spec.destructive,
         reason=spec.description,
     )
-
-
-def effective_ambiguity(task: TaskSpec, context: dict) -> float:
-    """Planner-reported ambiguity, discounted by facts already resolved.
-
-    When an Ask (or a tool lookup) fills a missing fact, uncertainty
-    drops — this is what prevents the controller from asking twice.
-    """
-    miss = task.ambiguity_missing
-    if not miss:
-        return task.ambiguity
-    known = sum(1 for m in miss if m in context)
-    return task.ambiguity * (1 - 0.9 * known / len(miss))

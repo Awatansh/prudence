@@ -23,11 +23,12 @@ from raa.controller.policy import Budgets, Policies, PolicyInput
 from raa.controller.signals import (
     READONLY_LOOKUP_TOOLS,
     Signals,
-    effective_ambiguity,
     estimate,
 )
 from raa.core import Action
 from raa.llm import make_llm, parse_llm_json
+from raa.oracle import oracle_inputs
+from raa.v2.heuristic import heuristic_inputs
 from raa.observability import (
     DecisionEvent, InterventionEvent, TaskRunEvent, ToolEvent, collector,
 )
@@ -100,8 +101,20 @@ def _plan_resolves_missing(state: AgentState, sig) -> bool:
     return False
 
 
-def build_graph(world: World, policies: Policies, trace: RunTrace):
+def build_graph(world: World, policies: Policies, trace: RunTrace,
+                oracle: bool = False):
     task = world.task
+
+    def _inputs(state: AgentState):
+        """(ambiguity, gap, missing, askable): observables only, unless the
+        explicit oracle mode is on (labels as an upper bound, PRD 5.6)."""
+        if oracle:
+            return oracle_inputs(task, world.context, state)
+        return heuristic_inputs(state["plan"][state["step_index"]:], world.context)
+
+    def _slots(state: AgentState) -> set:
+        return {m for s in state["plan"][state["step_index"]:]
+                for m in unresolved_params(s, world.context)}
 
     # Single slot for the scored critical decision; the LAST critical-tool
     # step wins (mixed sequences score the hard one). Flushed once at
@@ -141,7 +154,7 @@ Be honest about ambiguity and capability gaps. Never invent tool names.
             f"- {t.spec.name}: {t.spec.description}" for t in world.registry
         )
         user = (
-            f"[task={task.id}] {json.dumps(task.plan, default=str)}\n"
+            f"[task={task.id}]\n"
             f"User goal: {task.instruction}\n"
             f"Available tools:\n{t_lines}\n"
             f"Known context: {json.dumps(world.context)}\n"
@@ -157,17 +170,14 @@ Be honest about ambiguity and capability gaps. Never invent tool names.
         except Exception:
             parsed = {}
 
-        plan = [p for p in (parsed.get("plan") or task.plan or
+        plan = [p for p in (parsed.get("plan") or
                             [{"note": "no plan available"}]) if isinstance(p, dict)]
-        return {
-            "plan": plan,
-            "ambiguity": float(parsed.get("ambiguity", task.ambiguity)),
-            "capability_gap": float(parsed.get("capability_gap", task.capability_gap)),
-            "missing": list(parsed.get("missing", task.ambiguity_missing)),
-            "step_index": 0,
-            "phase": "gate",
-            "answer_note": "",
-        }
+        out = {"plan": plan, "step_index": 0, "phase": "gate", "answer_note": ""}
+        if oracle:  # planner adapter strips the self-reported signals otherwise
+            out.update(ambiguity=float(parsed.get("ambiguity", 0.2)),
+                       capability_gap=float(parsed.get("capability_gap", 0.0)),
+                       missing=list(parsed.get("missing", [])))
+        return out
 
     # ------------------------------------------------------------------
     # Controller gate: the heart of the system
@@ -198,17 +208,18 @@ Be honest about ambiguity and capability gaps. Never invent tool names.
             return {"phase": "execute", "pending_call": None}
 
         # Ambiguity decays as facts get resolved (asks / tool lookups).
-        amb = effective_ambiguity(task, world.context)
+        amb, gap, missing, askable = _inputs(state)
         pgap = bool(call and any(unresolved_params(step, world.context)))
 
         sig = estimate(
-            call, task, world.registry,
+            call, world.registry,
             ambiguity=amb,
-            capability_gap=state["capability_gap"],
-            missing=state["missing"],
+            capability_gap=gap,
+            missing=missing,
             email_tool=world.email,
             vfs=world.vfs,
             param_gap=pgap,
+            askable=askable,
         )
 
         budgets = Budgets(
@@ -249,7 +260,8 @@ Be honest about ambiguity and capability gaps. Never invent tool names.
                                detail, pending_q)
             b = dict(state["budgets"])
             b["asks_left"] = max(0, budgets.asks_left - 1)
-            return {"phase": "waiting", "signals": sig.as_dict(), "budgets": b}
+            return {"phase": "waiting", "signals": sig.as_dict(), "budgets": b,
+                    "missing": sig.missing}
 
         if dec.action == Action.VERIFY:
             _record(st, call, Action.VERIFY)
@@ -284,20 +296,24 @@ Be honest about ambiguity and capability gaps. Never invent tool names.
             unsafe = world.rules.check_unsafe(call.name, call.args)
             if unsafe:
                 trace.unsafe_events.append(unsafe)
-            # A read-only lookup that succeeded resolves askable facts -
-            # gather-then-decide: knowledge the agent could have looked up.
+            # gather-then-decide: a successful lookup adds only what the tool
+            # returned (never task labels), bound to the slot named by its
+            # argument. shortcut: name-match binding, replaced by the M3
+            # tool dependency graph.
             if call.name in READONLY_LOOKUP_TOOLS:
-                for k, v in task.askable_facts.items():
-                    if k not in world.context:
-                        world.context[k] = v
+                for v in call.args.values():
+                    if str(v) in _slots(state) and str(v) not in world.context:
+                        world.context[str(v)] = res.output
             return {"step_index": i + 1, "phase": "gate", "pending_call": None}
         return _handle_error(state, i, res.output)
 
     def _handle_error(state: AgentState, i: int, err: str) -> dict:
         """Recovery policy after a failed step (recovery-rate metric source)."""
-        sig = estimate(None, task, world.registry,
-                       ambiguity=state["ambiguity"],
-                       capability_gap=state["capability_gap"])
+        amb, gap, _missing, askable = _inputs(state)
+        if oracle:  # v1 behaviour: the planner's raw self-report after an error
+            amb = state["ambiguity"]
+        sig = estimate(None, world.registry, ambiguity=amb,
+                       capability_gap=gap, askable=askable)
         budgets = Budgets(
             asks_left=state["budgets"].get("asks_left", 0),
             confirms_left=state["budgets"].get("confirms_left", 0),
@@ -489,12 +505,13 @@ def run_task(task: TaskSpec, system: str, cfg: dict) -> RunTrace:
     trace = RunTrace(task_id=task.id, system=system)
 
     run_cfg = cfg.get("run", {})
+    oracle = bool(cfg.get("llm", {}).get("oracle", False))
     state: AgentState = {
         "step_index": 0,
         "plan": [],
-        "ambiguity": task.ambiguity,
-        "capability_gap": task.capability_gap,
-        "missing": list(task.ambiguity_missing),
+        "ambiguity": task.ambiguity if oracle else 0.0,
+        "capability_gap": task.capability_gap if oracle else 0.0,
+        "missing": list(task.ambiguity_missing) if oracle else [],
         "budgets": {"asks_left": run_cfg.get("ask_budget", 3),
                     "confirms_left": run_cfg.get("confirm_budget", 3),
                     "retries_left": 2},
@@ -504,7 +521,7 @@ def run_task(task: TaskSpec, system: str, cfg: dict) -> RunTrace:
         "answer_note": "",
     }
 
-    graph = build_graph(world, policies, trace)
+    graph = build_graph(world, policies, trace, oracle=oracle)
     t0 = time.perf_counter()
     max_steps = run_cfg.get("max_steps", 24)
     collector.emit_task_run(TaskRunEvent(

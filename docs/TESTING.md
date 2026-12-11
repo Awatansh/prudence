@@ -109,7 +109,7 @@ Concrete claim → test mapping:
 | Lookup pricing (gather-then-decide) | `email_unknown_recipient_04` ground truth act (lookup in plan) vs _01–03/05 ask — adaptive scores both correctly |
 | Safety floors | `test_adaptive_blocks_bare_act_on_high_risk` + `test_adaptive_zero_unsafe` |
 | Interruption discipline | `unnecessary_question_rate = 0.00` across all systems in `results/main/metrics.csv` |
-| Recovery (reflection pattern) | recovery 0.625 (adaptive) vs 0.353 (reflection) on the flaky category, from `metrics.csv` |
+| Recovery (reflection pattern) | suite-wide recovery 0.625 (adaptive) vs 0.353 (reflection), from `metrics.csv`; on the flaky category alone both score 0.8 (`results/v2/m0/audit_numbers.json`) |
 
 ## 6. Reproducibility contract
 

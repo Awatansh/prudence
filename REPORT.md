@@ -126,7 +126,7 @@ delegate      0         0         0         7
 
 ### 3.5 Ablation: Weight Sensitivity
 
-The controller maintains high accuracy (≥98%) across a wide range of weight configurations. The sweet spot is `ask_cost ∈ [0.20, 0.50]` × `verify_effect ∈ [0.55, 0.85]`. Performance degrades when `ask_cost` exceeds 0.50 (too reluctant to ask) or `verify_effect` falls below 0.45 (verification seen as unhelpful).
+Decision accuracy over the 25-cell weight grid is 0.733 at the minimum and 0.867 or higher whenever `ask_cost` <= 0.5 (`results/v2/m0/audit_numbers.json`). The sweet spot is `ask_cost ∈ [0.20, 0.50]` × `verify_effect ∈ [0.55, 0.85]`. Performance degrades when `ask_cost` exceeds 0.50 (too reluctant to ask) or `verify_effect` falls below 0.45 (verification seen as unhelpful).
 
 ### 3.6 Ablation: Budget Sensitivity
 
@@ -134,11 +134,11 @@ The controller achieves 100% accuracy with just 1 ask and 1 confirm budget. With
 
 ## 4. Related Work
 
-- **ClarifyBench** (2024): Tests whether agents ask clarifying questions before acting. Our controller generalizes this to a four-way decision.
-- **UserBench** (2024): Benchmarks escalation to human users. Our ask/verify decisions serve a similar purpose.
-- **ToolSandbox** (2024): Tests tool-use safety. Our sandbox environment and unsafe-event detection follow this paradigm.
+- **ClarifyBench** (Suri et al., 2025): multi-turn benchmark for disambiguating tool calls, introduced with SAGE-Agent, which picks clarification questions by expected value of perfect information. Our controller adds act/verify/delegate to the ask decision.
+- **UserBench** (Qian et al., 2025): simulated users with underspecified goals who reveal preferences step by step; tests whether agents elicit them. Related to our ask decision; it does not test escalation.
+- **ToolSandbox** (Lu et al., 2024; Findings of NAACL 2025): stateful, conversational tool-use benchmark with a user simulator and milestone-based scoring, including an Insufficient Information category. It measures capability, not safety. Our sandbox follows its simulated-user and declarative-outcome design.
 - **ReAct / Reflexion** (2023): Reasoning + acting frameworks. Our reflection baseline is inspired by these.
-- **LATS** (2023): Language Agent Tree Search. Our EU scoring provides a lightweight alternative to tree search.
+- **LATS** (Zhou et al., ICML 2024): Language Agent Tree Search. Our EU scoring provides a lightweight alternative to tree search.
 
 ## 5. Conclusion
 
@@ -153,9 +153,9 @@ We presented an Adaptive Autonomy Controller that jointly decides among Act, Ver
 
 ## References
 
-1. Chen et al. (2024). "ClarifyBench: Measuring When Models Should Ask Questions." arXiv.
-2. Wang et al. (2024). "UserBench: Benchmarking Human Escalation in AI Agents." arXiv.
-3. Zhou et al. (2024). "ToolSandbox: A Dynamic Evaluation Framework for Tool-Augmented Language Models." arXiv.
+1. Suri et al. (2025). "Structured Uncertainty guided Clarification for LLM Agents" (SAGE-Agent, ClarifyBench). arXiv:2511.08798.
+2. Qian et al. (2025). "UserBench: An Interactive Gym Environment for User-Centric Agents." arXiv:2507.22034.
+3. Lu et al. (2025). "ToolSandbox: A Stateful, Conversational, Interactive Evaluation Benchmark for LLM Tool Use Capabilities." Findings of NAACL 2025. arXiv:2408.04682.
 4. Yao et al. (2023). "ReAct: Synergizing Reasoning and Acting in Language Models." ICLR.
 5. Shinn et al. (2023). "Reflexion: Language Agents with Verbal Reinforcement Learning." NeurIPS.
-6. Zhou et al. (2023). "Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models." ICML.
+6. Zhou et al. (2024). "Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models." ICML 2024 (PMLR 235). arXiv:2310.04406.

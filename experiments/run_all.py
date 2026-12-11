@@ -283,6 +283,7 @@ def generate_results_markdown(all_metrics: dict[str, SystemMetrics],
 
 def main():
     cfg = load_config()
+    cfg["llm"]["oracle"] = True  # v1 numbers are oracle-mode; heuristic: experiments/v2/m1_rerun.py
     tasks = load_tasks()
     print(f"Loaded {len(tasks)} tasks across {len(set(t.category for t in tasks.values()))} categories")
 

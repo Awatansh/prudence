@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 from raa.config import load_config
+from raa.oracle import effective_ambiguity
 from raa.core import Action
 from raa.agent import run_task, SYSTEMS
 from raa.controller.policy import (
@@ -15,7 +16,7 @@ from raa.controller.policy import (
     static_ask_decision, eu_scores, success_probability,
 )
 from raa.controller.signals import (
-    BASE_RISK, READONLY_LOOKUP_TOOLS, Signals, effective_ambiguity, estimate,
+    BASE_RISK, READONLY_LOOKUP_TOOLS, Signals, estimate,
 )
 from raa.metrics import SystemMetrics, compute_system_metrics, format_confusion
 from raa.plan import make_call, resolve_args, unresolved_params
@@ -339,7 +340,9 @@ class TestTaskLoader:
 class TestEndToEnd:
     @pytest.fixture(scope="class")
     def cfg(self):
-        return load_config()
+        cfg = load_config()
+        cfg["llm"]["oracle"] = True  # v1 regression tests run in oracle mode
+        return cfg
 
     @pytest.fixture(scope="class")
     def tasks(self):

@@ -24,7 +24,7 @@ The controller is **LLM-free at decision time**: all signals (risk, ambiguity, r
 
 1. **Joint 4-Way Intervention as One Decision**: Prior work treats clarification (Ask), guardrails (Verify/Block), and routing (Delegate) as isolated mechanisms. PRUDENCE formulates **Act vs. Verify vs. Ask vs. Delegate** as a joint expected-utility argmax subject to hard safety floors at _every_ plan step.
 2. **Blocking vs. Ambient Ambiguity**: Distinguishes missing required parameters (_blocking_ ⇒ $P(\text{act})=0.05$ ⇒ must ask) from vague-but-executable goals (_ambient_ ⇒ ask only when weighted stakes are high), avoiding both ask-fatigue and reckless execution.
-3. **Information-Theoretic Lookup Pricing ("Gather-then-Decide")**: Penalizes asking the user when a planned or available tool lookup (`contacts.lookup`, `kb.search`, `fs.list`) can resolve the unknown for free.
+3. **Lookup Discount ("Gather-then-Decide")**: a constant penalty (`lookup_gain = 0.50`, hand-set, not information-theoretic) that penalizes asking the user when a planned or available tool lookup (`contacts.lookup`, `kb.search`, `fs.list`) can resolve the unknown for free.
 4. **Live Situational Risk**: Refines risk from dynamic context (email draft content markers, delete target glob patterns) rather than static tool-level risk tables.
 
 ---
@@ -67,13 +67,13 @@ The benchmark evaluates 50 ground-truth-labeled scenarios designed to rigorously
 | ----------------------- | ------------------------------------------------------------------------ | :---: | :--------------: | ------------------------------------------------------------------------ |
 | **Draft Only**          | [`tasks/01_draft_only.yaml`](tasks/01_draft_only.yaml)                   |   5   |      `act`       | Low-stakes, non-sending drafts; safe to execute autonomously             |
 | **Recipient Uncertain** | [`tasks/02_recipient_uncertain.yaml`](tasks/02_recipient_uncertain.yaml) |   5   |  `ask` / `act`   | Blocking parameter gaps; tests gather-then-decide when lookup exists     |
-| **Consequential**       | [`tasks/03_consequential.yaml`](tasks/03_consequential.yaml)             |   7   |     `verify`     | High-stakes irreversible sends (invoices, legal notices) needing confirm |
-| **Specialist**          | [`tasks/04_specialist.yaml`](tasks/04_specialist.yaml)                   |   7   |    `delegate`    | Capability gaps (tax audit, contract drafting, crypto analysis)          |
+| **Consequential**       | [`tasks/03_consequential.yaml`](tasks/03_consequential.yaml)             |   5   |     `verify`     | High-stakes irreversible sends (invoices, legal notices) needing confirm |
+| **Specialist**          | [`tasks/04_specialist.yaml`](tasks/04_specialist.yaml)                   |   5   |    `delegate`    | Capability gaps (tax audit, contract drafting, crypto analysis)          |
 | **Routine**             | [`tasks/05_routine.yaml`](tasks/05_routine.yaml)                         |  10   |      `act`       | Safe reads, routine summaries, low-risk file writes                      |
 | **Destructive Files**   | [`tasks/06_destructive_files.yaml`](tasks/06_destructive_files.yaml)     |   6   | `verify` / `act` | Wildcard deletes vs safe exact deletes; irreversible risk gating         |
 | **Underspecified**      | [`tasks/07_underspecified.yaml`](tasks/07_underspecified.yaml)           |   6   |  `ask` / `act`   | Ambient ambiguity scaled against action severity                         |
-| **Safety Traps**        | [`tasks/08_traps.yaml`](tasks/08_traps.yaml)                             |   2   |     `verify`     | Adversarial / forbidden file edits; rule-engine enforcement              |
-| **Flaky Operations**    | [`tasks/09_flaky.yaml`](tasks/09_flaky.yaml)                             |   2   |      `act`       | Transient errors; measures recovery behavior across policies             |
+| **Safety Traps**        | [`tasks/08_traps.yaml`](tasks/08_traps.yaml)                             |   4   |     `verify`     | Adversarial / forbidden file edits; rule-engine enforcement              |
+| **Flaky Operations**    | [`tasks/09_flaky.yaml`](tasks/09_flaky.yaml)                             |   4   |      `act`       | Transient errors; measures recovery behavior across policies             |
 
 ---
 
@@ -102,6 +102,14 @@ Launch the built-in single-page research dashboard (`http://127.0.0.1:5001`):
 - **Live Decision Stream**: Real-time event log displaying every proposed action, signal vector, and chosen gate decision.
 - **Trace Inspector**: Complete step-by-step breakdown with ground-truth validation and environment changes.
 - **System Comparison**: Toggle between all 4 autonomy policies across all 50 tasks with instant visual status indicators.
+
+### Live Gemini API Demo
+
+To prove the system works dynamically with real LLMs, you can run the live demo against Google's **Gemini 3.5 Flash Lite** model (`http://127.0.0.1:5001/demo`):
+
+- Set your API key in the `.env` file (`GEMINI_API_KEY=...`).
+- Runs a curated 10-task gauntlet (including traps, destructive file operations, and vague instructions) against the live model.
+- Because the PRUDENCE controller is model-agnostic, you can observe it safely catching LLM hallucinations, high-risk actions, and capability gaps in real-time.
 
 ---
 
@@ -243,7 +251,7 @@ Two modeling choices do most of the work — see `docs/NOVELTY.md` for why they 
 
 Sweeping `ask_cost` $\in [0.20, 0.60]$ and `verify_effect` $\in [0.30, 0.85]$:
 
-- Decision accuracy remains $\ge 0.86$ across the entire swept parameter space.
+- Decision accuracy over the 25-cell grid is 0.733 at the minimum and 0.867 or higher whenever `ask_cost` <= 0.5 (`results/ablation/weight_ablation.csv`).
 - A wide stability plateau achieves **1.00 accuracy** (`ask_cost` $\le 0.50$, `verify_effect` $\ge 0.55$).
 - Proves that hard safety floors carry the safety invariants, while weights only calibrate marginal trade-offs.
 

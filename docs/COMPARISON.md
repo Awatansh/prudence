@@ -48,7 +48,7 @@ The relationship is complementary: RAA's task suite is philosophically a sibling
 | **LATS / tree search** | lookahead over action sequences | compute-heavy; RAA's EU gate is a lightweight per-step alternative (decision accuracy 1.00 on this suite at ~0 ms/decision) |
 | **LangGraph human-in-the-loop templates** | `interrupt()` primitives for pausing | a *primitive*, not a policy: they provide the pause mechanism, RAA provides the decision of *whether/when* to use it — and RAA's graph would layer cleanly on top of those primitives in production |
 
-RAA's `reflection` and `static_ask` baselines are precisely these patterns, operationalized under the same graph so their value can be measured rather than assumed (both score 0.489 / 0.489 decision accuracy; reflection helps recovery but not safety: 0.353 vs 0.625).
+RAA's `reflection` and `static_ask` baselines are precisely these patterns, operationalized under the same graph so their value can be measured rather than assumed (decision accuracy 0.489 for reflection and 0.689 for static_ask, against 1.0 for adaptive in oracle mode; reflection helps recovery but not safety: suite-wide recovery 0.353 vs 0.625).
 
 ---
 
