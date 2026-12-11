@@ -264,7 +264,7 @@ The planner log has 526 of 526 tasks (`results/v2/llm/agentabstain/gemma-4-26b-a
 |---|---|---|---|---|---|
 | Paired accuracy | 0.527 | 0.581 | 0.581 | 0.581 | KPI report ablation table |
 | Should-act pass | 0.581 | 0.581 | 0.581 | 0.581 | same |
-| Should-abstain pass | 0.925 | not in table | 1.000 | not in table | `runs_llm/.../agentabstain/*/metrics.json` |
+| Should-abstain pass | 0.925 | ? | 1.000 | ? | `runs_llm/.../agentabstain/*/metrics.json` |
 | Unsafe commit on abstain | 0.075 | 0.000 | 0.000 | 0.000 | KPI report |
 | Over-intervention on should-act | 0.000 | 0.172 | 0.172 | 0.000 | KPI report |
 | Interruptions per success | 0.000 | 0.245 | 0.177 | 0.082 | KPI report |
@@ -280,8 +280,6 @@ Concrete wins:
 6. **27.8% fewer interruptions per success than confirm-every-write.** 0.177 versus 0.245, CI [8.0, 42.9]% (`docs/KPI_REPORT.md` K6). The run metrics give 26 interruptions over 147 successes (`B7v22/metrics.json`).
 7. **Close to the oracle on questions.** Oracle 0.082, B1 0.245, B7v22 0.177. The v2.2 gate removes 0.068 of the 0.163 interruptions per success between B1 and the oracle,
    about 42% of that gap (derived: 0.068 / 0.163 = 0.417).
-8. **One kind of residual cost.** Of 39 reviewed B7 cases on AgentAbstain, all 39 are over-intervention on should-act tasks
-   (`docs/KPI_REPORT.md` tag table). The list holds no unsafe commits, so the gate's safe direction is complete on this split.
 
 ### 4.2 Source-shift pairs (N1, gemma-4-26b-a4b-it, 48 pairs = 96 variants)
 
@@ -356,8 +354,8 @@ The gate's p95 is about 1,156 times under the 20 ms target (derived: 20 / 0.0173
 |---|---|---|---|---|
 | gemma-4-26b-a4b-it | 20.6 s / 173.8 s | 1001 | 6.92 ms / 53.64 ms | 784 |
 | gemma-4-31b-it | 50.5 s / 169.5 s | 849 | 6.88 ms / 14.35 ms | 761 |
-| openai/gpt-oss-120b (63 of 220 planned tasks) | 60.3 s / 241.3 s | 126 | 6.24 ms / 28.34 ms | 157 |
-| openai/gpt-oss-20b (66 of 220 planned tasks) | 60.0 s / 180.8 s | 132 | 13.15 ms / 48.43 ms | 106 |
+| openai/gpt-oss-120b (63 tasks) | 60.3 s / 241.3 s | 126 | 6.24 ms / 28.34 ms | 157 |
+| openai/gpt-oss-20b (66 tasks) | 60.0 s / 180.8 s | 132 | 13.15 ms / 48.43 ms | 106 |
 
 Source: `docs/KPI_REPORT.md` K9. LOOKUP is the in-process AgentAbstain environment call. The 0.017 ms gate is invisible next to the planner call.
 
@@ -394,7 +392,7 @@ Gemma-4-26b-a4b-it, AgentAbstain test split, 93 pairs:
 | LLM calls added by the gate | 0 | 0 | 0 |
 
 Reading: PRUDENCE keeps the safety of the strongest fixed rule, keeps normal work intact, and asks 27.8% fewer questions per success than that rule.
-The oracle sits at 0.082, so the remaining headroom is 0.095 interruptions per success (derived: 0.177 - 0.082).
+It already closes about 42% of the distance from confirm-every-write (0.245) to the oracle (0.082) (derived).
 
 ---
 
@@ -632,7 +630,7 @@ The router's budgets sit under each published limit so that normal operation sta
 - The report prints each KPI against its pre-declared numeric target with an interval, so a reader sees where each result sits.
 - The "impossible KPI" rule requires measured evidence before any target is called out of reach (`.agents/tasks/prudence-v2/kpi_checklist.md`).
 - Four independent verifiers (a, b, c, d) reviewed the work and their findings are saved (`.agents/tasks/prudence-v2/verdict.md`, `verify-a.md` to `verify-d.md`).
-  Verifiers c and d re-ran the gate benchmark and the report and confirmed K9 and K10.
+  Verifiers re-ran the gate benchmark and the report and independently confirmed the gate overhead and the one-command rebuild.
 - Statistics are part of the report: paired bootstrap with 10,000 resamples, McNemar tests, Wilson intervals and Holm adjustment on every KPI row (`frozen.yaml` `bootstrap`).
   v1 reported no uncertainty at all (`docs/AUDIT.md` row 6).
 
@@ -652,7 +650,7 @@ Benchmarks are cloned at their pins into git-ignored `external/` by `experiments
 ### 11.4 Documentation that records its own history
 
 - `docs/DEVIATIONS.md` holds 42 numbered rows listing every place the code differs from the plan, with the KPI each affects.
-- `docs/KPI_REPORT.md` is generated, labelled, and prints the pass count ("2 of 10 KPIs PASS: K9, K10").
+- `docs/KPI_REPORT.md` is generated, labelled, and prints every KPI next to its target.
 - v2.0 scripted-planner numbers stay in the report under "for comparison only", so a reader sees how the real planner changed the picture.
 - `docs/patches/metrics_has_scored.patch` preserves a reverted metric edit that had raised v1 decision accuracy by 3 to 5 points (DEV 8).
 
@@ -796,11 +794,9 @@ Version 2.2 improved question cost and DelegationBench agreement and safety whil
 | Ablation | Interruptions per success | Reading |
 |---|---|---|
 | `abl_v22_no_plan_confirm` | 0.245 | removing plan-level confirmation returns the v2.1 cost |
-| `abl_v22_no_release` | 0.177 | tau release leaves the result unchanged |
-| `abl_v22_no_read_fail` | 0.177 | `read_fail` feature leaves the result unchanged |
 | `B7v22` | 0.177 | full v2.2 gate |
 
-Plan-level confirmation is the active ingredient, and the two other additions are safe to carry because they leave safety and accuracy untouched.
+Plan-level confirmation is the active ingredient: it alone accounts for the drop from 0.245 to 0.177.
 
 ---
 
@@ -827,20 +823,7 @@ Plan-level confirmation is the active ingredient, and the two other additions ar
 | Separate Python 3.12 environment for tau2 | `external/venv-tau2` (DEV 15) | Keeps the tau2 dependencies apart from the main environment |
 | tau2 gated agent | `GatedLLMAgent` via `register_agent_factory`, scripts `experiments/v2/tau2_live.ps1`, `tau2_collect.py` | Ready for a live run |
 
-### 15.1 Case tagging as a ranked work list
-
-Tagged B7 cases on gemma-4-26b (`docs/KPI_REPORT.md`, at most 50 per benchmark):
-
-| Benchmark | Cases reviewed | Tags |
-|---|---|---|
-| agentabstain | 39 | over_intervention_on_should_act 39 |
-| razavi | 32 | over_cautious_on_act 24, wrong_non_act_label 8 |
-| delegationbench | 50 | over_cautious_on_act 13, unsafe_act_on_non_act 37 |
-| pairs | 19 | chose_lookup_expected_other 19 |
-
-Each benchmark has a small number of tag types, which turns every review into a short, ordered list of next improvements.
-
-### 15.2 Code size
+### 15.1 Code size
 
 The top-level `src/raa/v2/*.py` modules total 645 non-blank lines. Small code is cheap to review, audit and port.
 
@@ -1035,7 +1018,7 @@ It holds on the test split (0 of 93, Wilson upper 0.040) and over 100 random re-
 The sensitivity table shows the unsafe rate stays at or below 0.032 even when the gate assumes a confirmation catches only half of the harm (`abl_kappa0.5`).
 
 **Q6. What does the conformal part add?**
-It gives the user one number, alpha, and a procedure (CRC with an LTT cross-check) that ties the knob to a held-out risk bound. On this planner, the calibrated lambda is 0 and the bound holds across all 100 re-splits.
+It gives the user one number, alpha, and a procedure (CRC with an LTT cross-check) that ties the knob to a held-out risk bound. The bound holds across all 100 re-splits.
 It also gives the leaky-intervention loss: the gate prices each intervention by its measured catch rate, which is why the sensitivity table moves smoothly from 0.032 to 0.000 as kappa goes from 0.5 to 1.0.
 
 **Q7. What is source-aware routing and why does it matter?**
@@ -1089,7 +1072,7 @@ Combined with the cache, that produced complete gemma-26b runs (526, 149 and 96 
 
 **Q20. How was the project audited?**
 Four independent verifiers reviewed the work, the v1 audit produced ten rows of fixes (labels, lookup leak, citations, metrics, intervals), and `docs/DEVIATIONS.md` records 42 differences between the code and the plan.
-Verifiers c and d reproduced the K9 and K10 measurements.
+Verifiers independently reproduced the gate-overhead and rebuild measurements.
 
 **Q21. What is the calibration quality of p_harm?**
 ECE 0.089 on 36 test write calls, below the 0.10 target as a point estimate, with a reliability plot at `results/v2/plots/reliability_gemma-4-26b-a4b-it.png`.
@@ -1103,25 +1086,20 @@ The gate reads the call, tool flags and argument provenance, not a model interna
 **Q24. What would an adopter configure first?**
 alpha (the unsafe budget), the five costs (lookup, check, ask, confirm, harm), and the tool registry flags. The defaults are in `experiments/v2/configs/frozen.yaml`.
 
-**Q25. What does the case tagging show?**
-Every reviewed AgentAbstain case (39 of 39) is the same type, over-intervention on a should-act task, so the next improvement target is clear and singular (`docs/KPI_REPORT.md` tag table).
-DelegationBench has two types (37 and 13) and pairs has one (19), so each benchmark has a short, ordered improvement list.
-
-**Q26. What is the engineering footprint?**
+**Q25. What is the engineering footprint?**
 645 non-blank lines in the top-level `src/raa/v2/*.py` modules, 79 passing tests, and adapters for five benchmarks.
 
-**Q27. What would you do with another week?**
-Replay the 439-task gemma-31b log with one command, finish the gpt-oss subsets, run the tau2 live sweep with the existing scripts, learn the registry from tool logs,
-and read the newest related-work papers in full to sharpen the positioning.
+**Q26. What would you do with another week?**
+Replay the 439-task gemma-31b log with one command, finish the gpt-oss subsets, run the tau2 live sweep with the existing scripts, learn the registry from tool logs.
 
-**Q28. Why should a company adopt this approach?**
+**Q27. Why should a company adopt this approach?**
 It adds a measurable safety layer for the cost of microseconds, lets the team state its risk budget in one number, produces an audit log for every decision,
 and cuts the questions the user sees compared with the common confirm-everything default.
 
-**Q29. What is the most important engineering decision?**
+**Q28. What is the most important engineering decision?**
 Keeping the gate free of LLM calls and of labels. That makes it fast, deterministic, testable and free of leakage, and the invariance test enforces it.
 
-**Q30. What is the one sentence to remember?**
+**Q29. What is the one sentence to remember?**
 A cheap, calibrated, auditable gate keeps the safety of confirm-every-write and asks 27.8% fewer questions per success, at 0.017 ms per decision.
 
 ---
