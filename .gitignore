@@ -54,3 +54,5 @@ results/v2/*.out
 results/live/traces.jsonl
 results/demo/
 
+PRUDENCE_v2_PRD.pdf
+
