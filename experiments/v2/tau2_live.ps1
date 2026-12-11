@@ -8,5 +8,5 @@ $env:PYTHONIOENCODING = "utf-8"
 foreach ($s in @("B0", "B7", "B1")) {
   & external\venv-tau2\Scripts\python experiments\v2\tau2_run.py --system $s -- --domain airline --task-split-name test `
     --agent-llm gemini/gemma-4-26b-a4b-it --user-llm gemini/gemma-4-31b-it --num-tasks 20 --num-trials $trials `
-    --max-concurrency 3 --max-retries 40 --retry-delay 30 --seed 300 --save-to "live3_airline_${s}_t$trials" --log-level WARNING --auto-resume
+    --max-concurrency 1 --max-retries 60 --retry-delay 20 --seed 300 --save-to "live3_airline_${s}_t$trials" --log-level WARNING --auto-resume
 }

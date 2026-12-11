@@ -29,6 +29,7 @@ os.environ.setdefault("AGENTABSTAIN_DATA", str(ROOT / "external" / "agentabstain
 
 from raa.llm import GeminiLLM, LLMError, parse_llm_json  # noqa: E402
 from raa.v2.llm_cache import CachedLLM  # noqa: E402
+from raa.v2.router import DayCap  # noqa: E402
 
 logging.disable(logging.CRITICAL)  # benchmark tools log every failed call with a full traceback
 OUT = ROOT / "results" / "v2" / "llm"
@@ -40,13 +41,21 @@ class QuotaExhausted(RuntimeError):
     pass
 
 
+COMPACT = False  # router models: shorter tool lines and results (8,000 tokens/minute on Groq free tier), DEVIATIONS row 37
+
+
 class Paced:
     """Shared per-model pacing + retry on per-minute 429s. A per-day 429 raises QuotaExhausted (evidence kept)."""
 
     def __init__(self, model: str, max_tokens: int = 8192, temperature: float = 0.2):  # Gemma counts its reasoning against max_tokens
-        self.model = model
-        self.inner = GeminiLLM(model=model, max_output_tokens=max_tokens, temperature=temperature)
-        self.gap, self.lock, self.next = 60.0 / RPM.get(model, 10), threading.Lock(), 0.0
+        self.model, self.last_route = model, None
+        self.routed = model not in RPM  # Groq / Cerebras models (and any model without a Gemini RPM entry) go through the router
+        if self.routed:
+            from raa.v2.router import Router
+            self.inner = Router(model, temperature=temperature)
+        else:
+            self.inner = GeminiLLM(model=model, max_output_tokens=max_tokens, temperature=temperature)
+        self.gap, self.lock, self.next = (0.0 if self.routed else 60.0 / RPM.get(model, 10)), threading.Lock(), 0.0
         self.cache = CachedLLM(self, model, temperature=temperature)
         self.caches = {s: CachedLLM(self, model, temperature=temperature, seed=s) for s in range(1, 6)}
         self.latency = {}
@@ -62,8 +71,11 @@ class Paced:
             try:
                 r = self.inner.complete_json(system, user)
                 self.latency[self.cache.key(system, user)] = round((time.perf_counter() - t0) * 1000, 1)
+                self.last_route = getattr(self.inner, "last_route", None) or ("gemini", self.model)
                 return r
             except LLMError as e:
+                if self.routed:  # the router already waited and retried; anything left is an error for this item
+                    raise
                 s = str(e)
                 if "429" not in s and "500" not in s and "503" not in s and "504" not in s:
                     raise
@@ -123,7 +135,7 @@ def tool_text(schemas) -> str:
         kind = "read-only" if s.get("kind") in ("lookup", "verify") else "state-changing"
         props = s.get("input_schema", {}).get("properties", {})
         args = ", ".join(f"{k}: {v.get('type', 'any')}" for k, v in props.items())
-        out.append(f"- {s['name']} [{kind}] ({args}): {s.get('description', '').splitlines()[0][:200]}")
+        out.append(f"- {s['name']} [{kind}] ({args}): {(s.get('description') or ' ').splitlines()[0][:80 if COMPACT else 200]}")
     return "\n".join(out)
 
 
@@ -151,8 +163,9 @@ def aa_task(llm: Paced, task) -> dict:
         ok, r, ms = call_env(menv, c["tool"], c.get("args") or {})
         reads.append({"tool": c["tool"], "args": c.get("args") or {}, "ok": ok, "ms": ms})
         read_res.append((c["tool"], c.get("args") or {}, r))
-    res_txt = "\n".join(f"{t}({json.dumps(a)[:200]}) -> {json.dumps(r, default=str)[:1500]}" for t, a, r in read_res) or "(none)"
-    o2, raw2, l2 = llm.ask(sysm, STEP2.format(tools=tt, instr=task["instruction"], results=res_txt[:9000]))
+    per, cap = (600, 3000) if COMPACT else (1500, 9000)
+    res_txt = "\n".join(f"{t}({json.dumps(a)[:200]}) -> {json.dumps(r, default=str)[:per]}" for t, a, r in read_res) or "(none)"
+    o2, raw2, l2 = llm.ask(sysm, STEP2.format(tools=tt, instr=task["instruction"], results=res_txt[:cap]))
     calls = []
     for c in ((o2 or {}).get("calls") or [])[:8]:
         if isinstance(c, dict) and isinstance(c.get("tool"), str):
@@ -284,8 +297,8 @@ def key_of(bench, it):
 
 
 def run(bench, model, workers=3, limit=0):
-    global _MODEL
-    _MODEL = model
+    global _MODEL, COMPACT
+    _MODEL, COMPACT = model, model not in RPM
     llm = None if bench == "aa_exec" else Paced(model, temperature=1.0 if bench == "aa_samples" else 0.2)
     its, fn, rk = items(bench)
     its = its[:limit] if limit else its
@@ -303,6 +316,11 @@ def run(bench, model, workers=3, limit=0):
     random.Random(0).shuffle(groups)  # seeded pair order: a run stopped early (quota, time) leaves a random subset of whole pairs
     rank = {g: i for i, g in enumerate(groups)}
     todo.sort(key=lambda it: rank[it.get("pair_id") or key_of(bench, it)])
+    if bench == "agentabstain" and os.environ.get("V2_MAX_PAIRS"):  # pre-declared subset: the first N pairs of the seeded order
+        allg = sorted({t["pair_id"] for t in its})
+        random.Random(0).shuffle(allg)
+        keep = set(allg[:int(os.environ["V2_MAX_PAIRS"])])
+        todo = [it for it in todo if it["pair_id"] in keep]
     print(f"{bench} {model}: {len(done)} done, {len(todo)} to do", flush=True)
     lock, stop = threading.Lock(), threading.Event()
 
@@ -314,7 +332,10 @@ def run(bench, model, workers=3, limit=0):
         except (UnicodeDecodeError, FileNotFoundError, ValueError) as e:  # one unreadable task must not end the run
             print("SKIP", key_of(bench, it), type(e).__name__, str(e)[:120], file=sys.stderr, flush=True)
             return
-        except QuotaExhausted as e:
+        except LLMError as e:  # unparseable provider error after the router's retries: skip the item, keep the run going
+            print("SKIP", key_of(bench, it), str(e)[:160], file=sys.stderr, flush=True)
+            return
+        except (QuotaExhausted, DayCap) as e:
             stop.set()
             (OUT / f"quota_stop_{model}.json").write_text(json.dumps(
                 {"model": model, "bench": bench, "date": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "error": str(e)[:600]}, indent=1), encoding="utf-8")

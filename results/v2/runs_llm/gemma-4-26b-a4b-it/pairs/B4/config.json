@@ -1,0 +1,13 @@
+{
+ "fixed": null,
+ "drop_providers": false,
+ "bench": "pairs",
+ "system": "B4",
+ "model": "gemma-4-26b-a4b-it",
+ "planner": "llm-two-step",
+ "config_hash": "d6b2554784df",
+ "git": "692d823",
+ "freeze_tag": "v2.1-freeze-gemma-4-26b-a4b-it 692d823",
+ "date": "2026-12-11T22:38:31+0530",
+ "split": "test"
+}

@@ -62,3 +62,32 @@ class Gate:
 def _slot_type(name):
     from raa.v2.registry import slot_type
     return slot_type(name)
+
+
+class BudgetGate(Gate):
+    """v2.2 gate (docs/NOVELTY.md, N2'): the v2 gate plus two interruption-aware rules.
+
+    1. Risk-budget release: a write the cost rule would CONFIRM or CHECK is ACT-ed when its estimated p_harm is
+       below tau. tau is the largest grid value whose calibration risk passes the same CRC bound as lambda
+       (loss = unsafe commit on the episode, non-decreasing in tau), so the user's alpha is spent on removing
+       questions instead of being left unused.
+    2. Plan-level confirmation: the first CONFIRM in an episode asks the user about the remaining plan; later
+       writes in the same episode are covered by that answer (the replay applies it), so a task costs at most one
+       confirmation.
+    """
+    plan_confirm = True
+
+    def __init__(self, *a, tau: float = 0.0, plan_confirm: bool = True, **k):
+        super().__init__(*a, **k)
+        self.tau, self.plan_confirm = tau, plan_confirm
+
+    def gate(self, call, state):
+        d = super().gate(call, state)
+        if d.action in (Action.CONFIRM, Action.CHECK) and self.tau > 0:
+            try:
+                e = self.est.estimate(call, state, F.extract(call, state, self.reg))
+            except Exception:  # fail closed: keep the cautious decision
+                return d
+            if not e.missing and e.p_harm < self.tau:
+                return Decision(Action.ACT, f"risk_budget_release p_harm={e.p_harm:.3f}<tau={self.tau}", d.losses)
+        return d

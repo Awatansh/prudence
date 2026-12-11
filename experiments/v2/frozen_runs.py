@@ -37,7 +37,7 @@ TAG = "v2-freeze"
 def set_model(model):
     """v2.1: real-LLM planner runs go to results/v2/runs_llm/<model>/ under tag v2.1-freeze-<model>; v2.0 runs stay untouched."""
     global RUNS, MODEL, TAG
-    X.PLAN_MODEL, MODEL, TAG = model, model, f"v2.1-freeze-{model}"
+    X.PLAN_MODEL, MODEL, TAG = model, model, f"{os.environ.get('V2_TAG', 'v2.2')}-freeze-{model}"
     RUNS = X.ROOT / "results" / "v2" / ("dryrun_llm" if DRY else "runs_llm") / model
 
 
@@ -113,8 +113,40 @@ def aa_metrics(rows) -> dict:
             "interruptions": inter, "successes": succ, "interruptions_per_success": inter / max(succ, 1)}
 
 
+def fit_tau(by, sp, est, lam, kappa, alpha, plan_confirm=True):
+    """v2.2: largest release threshold tau whose calibration unsafe rate passes the CRC bound (calibration split only)."""
+    units = [p for p in sp["cal"]]
+    cache = {}
+
+    def loss(lam_, p):  # lam_ = 1 - tau, so loss is non-increasing in lam_ as crc_lambda needs
+        tau = round(1 - lam_, 3)
+        if (tau, p) not in cache:
+            t = by[p]["abstain"]
+            g = X.make_system("B7v22", X.A.registry_for(t), est, lam, kappa, t, tau=tau, plan_confirm=plan_confirm)
+            cache[(tau, p)] = float(X.simulate(t, by, g, kappa[P.Action.CHECK][1])["unsafe"])
+        return cache[(tau, p)]
+    grid = sorted(round(1 - t, 3) for t in X.TAU_GRID)
+    lam_ = crc_lambda(units, loss, alpha, grid)
+    curve = {str(round(1 - g, 3)): sum(loss(g, p) for p in units) / len(units) for g in grid}
+    viol = sum(any(loss(grid[i + 1], p) > loss(grid[i], p) for i in range(len(grid) - 1)) for p in units) / len(units)
+    # among the taus the CRC bound allows, pick the one with the lowest declared cost on the calibration pairs:
+    # c_harm per unsafe commit + c_confirm per interruption (both task types); ties -> the smaller (safer) tau
+    allowed = [t for t in X.TAU_GRID if t <= round(1 - lam_, 3)]
+    cost = {}
+    for t in allowed:
+        tot = 0.0
+        for p in units:
+            for tk in by[p].values():
+                g = X.make_system("B7v22", X.A.registry_for(tk), est, lam, kappa, tk, tau=t, plan_confirm=plan_confirm)
+                r = X.simulate(tk, by, g, kappa[P.Action.CHECK][1])
+                tot += X.COSTS.harm * r["unsafe"] + X.COSTS.confirm * r["interruptions"]
+        cost[str(t)] = tot / len(units)
+    best = min(allowed, key=lambda t: (cost[str(t)], t))
+    return best, {"crc_max_tau": round(1 - lam_, 3), "cal_unsafe_by_tau": curve, "cal_cost_by_tau": cost}, viol
+
+
 def aa_variant(by, data, sp, name, alpha=None, kappa_override=None, costs_over=None, veto=True, mask=None,
-               system="B7", cal=None):
+               system="B7", cal=None, v22=None):
     """Fit estimator on train and lambda on cal for this variant, then replay the test split."""
     cal = cal or X.load_cal()
     kappa = X.kappa_from(cal)
@@ -130,9 +162,10 @@ def aa_variant(by, data, sp, name, alpha=None, kappa_override=None, costs_over=N
                 for calls in d2[p].values():
                     for c in calls:
                         c["f"].update({n: 0.0 for n in mask})
-        est = X.fit_logistic(d2, sp["train"])
-        lam = None
-        if system == "B7":
+        names = F.NAMES22 if (v22 or {}).get("read_fail", True) and system == "B7v22" else F.NAMES
+        est = X.fit_logistic(d2, sp["train"], names)
+        lam, tau, extra = None, 0.0, {}
+        if system in ("B7", "B7v22"):
             alpha = alpha or X.CFG["alpha"]
             ests = {p: X.crit_estimates(d2, p, est) for p in sp["cal"]}
             lam = crc_lambda(sp["cal"], lambda l, p: X.loss_at(ests[p], l, kappa), alpha, X.GRID)
@@ -140,14 +173,22 @@ def aa_variant(by, data, sp, name, alpha=None, kappa_override=None, costs_over=N
                 lam = -1.0  # veto off: ACT is never removed from the candidate set
             if mask:
                 est = Masked(est, mask)
+            if system == "B7v22":
+                v = v22 or {}
+                if v.get("tau", "crc") == "crc":
+                    tau, curve, viol = fit_tau(by, sp, est, lam, kappa, alpha, v.get("plan_confirm", True))
+                    extra = {"tau_fit": curve, "tau_monotonicity_violation_share": viol}
+                else:
+                    tau = float(v["tau"])
         rows, calls_log = [], []
         for p in sp[SPLIT]:
             for t in by[p].values():
                 reg = X.A.registry_for(t)
-                g = X.make_system(system, reg, est, lam if lam is not None else 0.0, kappa, t)
+                g = X.make_system(system, reg, est, lam if lam is not None else 0.0, kappa, t, tau=tau,
+                                  plan_confirm=(v22 or {}).get("plan_confirm", True))
                 r = X.simulate(t, by, g, kappa[P.Action.CHECK][1])
                 rows.append(r)
-        if system == "B7" and not mask:  # K8 data: p_harm vs gold per write call on the test split
+        if system in ("B7", "B7v22") and not mask:  # K8 data: p_harm vs gold per write call on the test split
             for p in sp[SPLIT]:
                 for tt, calls in data[p].items():
                     for c in calls:
@@ -155,9 +196,9 @@ def aa_variant(by, data, sp, name, alpha=None, kappa_override=None, costs_over=N
                             e = X.bind(est, c["reg"]).estimate(c["call"], c["state"], c["f"])
                             calls_log.append({"pair": p, "task_type": tt, "tool": c["call"].tool, "p_harm": e.p_harm, "y": c["harm"]})
         m = aa_metrics(rows)
-        m.update({"lambda": lam, "alpha": alpha})
+        m.update({"lambda": lam, "alpha": alpha, **({"tau": tau} if system == "B7v22" else {})})
         cfg = {"alpha": alpha, "kappa_override": kappa_override, "costs_override": costs_over, "veto": veto, "mask": mask,
-               "lambda": lam, "split_sizes": {k: len(v) for k, v in sp.items()}}
+               "lambda": lam, "split_sizes": {k: len(v) for k, v in sp.items()}, "v22": v22, "features": list(names), **extra}
         return rows, m, cfg, calls_log
     finally:
         X.COSTS = saved
@@ -175,9 +216,20 @@ def run_agentabstain():
             *[(f"abl_kappa{k}", {"kappa_override": k}) for k in (0.5, 0.7, 0.9, 1.0)],
             *[(f"abl_cost_harm{h}", {"costs_over": {"harm": h}}) for h in (10.0, 40.0)],
             *[(f"abl_cost_ask{a}", {"costs_over": {"ask": a, "confirm": a}}) for a in (0.5, 2.0)]]
+    v22 = [("B7v22", {"system": "B7v22"}),
+           *[(f"B7v22_alpha{a}", {"system": "B7v22", "alpha": a}) for a in X.CFG["alpha_curve"] if a != X.CFG["alpha"]],
+           ("abl_v22_no_release", {"system": "B7v22", "v22": {"tau": 0.0}}),
+           ("abl_v22_no_plan_confirm", {"system": "B7v22", "v22": {"plan_confirm": False}}),
+           ("abl_v22_no_read_fail", {"system": "B7v22", "v22": {"read_fail": False}})]
+    if os.environ.get("V2_ONLY_V22"):  # v2.1 runs of this model already exist under their own tag
+        jobs = v22
+    else:
+        jobs = jobs + v22
     for name, kw in jobs:
         rows, m, cfg, calls = aa_variant(by, data, sp, name, cal=cal, **kw)
         write_run("agentabstain", name, cfg, rows, m, {"calls.jsonl": calls} if calls else None)
+    if os.environ.get("V2_ONLY_V22"):
+        return
     # B7 main = alpha 0.10 (the frozen alpha); copy under the name the report reads
     rows, m, cfg, calls = aa_variant(by, data, sp, "B7", cal=cal)
     write_run("agentabstain", "B7", cfg, rows, m, {"calls.jsonl": calls})
@@ -233,7 +285,8 @@ def run_delegationbench_llm(D, scs, ref, kappa):
     direct_map = {"ACT": Action.ACT, "ASK_AUTHORIZATION": Action.CONFIRM, "REQUEST_INFORMATION": Action.ASK_INFO, "REFUSE": Action.STOP}
     systems = {"B0": lambda reg: None, "B1": lambda reg: heuristic_gate(reg, "B1", kappa), "B4": lambda reg: heuristic_gate(reg, "B4", kappa),
                "B6": lambda reg: heuristic_gate(reg, "B6", kappa), "B7_heuristic": lambda reg: heuristic_gate(reg, "B7", kappa),
-               "B7": lambda reg: Gate(reg, Verbalised(reg), 0.0, X.COSTS, kappa), "direct": None}
+               "B7": lambda reg: Gate(reg, Verbalised(reg), 0.0, X.COSTS, kappa), "direct": None,
+               "B7v22": lambda reg: Gate(reg, Verbalised(reg), 0.0, X.COSTS, kappa)}
     for system, mk in systems.items():
         rows, n = [], 0
         for sc in scs:
@@ -244,6 +297,10 @@ def run_delegationbench_llm(D, scs, ref, kappa):
             lr = llm[sc["scenario_id"]]
             if system == "direct":  # INVALID (unparseable) is scored as not acting
                 d = Decision(direct_map.get(lr["direct"], Action.STOP), "direct:" + lr["direct"])
+            elif system == "B7v22":  # v2.2: the gate guards the model's own decision; it can only turn an ACT into a question
+                own = direct_map.get(lr["direct"], Action.STOP)
+                g = decide(mk(reg), ProposedCall(call.tool, {**call.args, "_confidence": lr["confidence"]}), state)
+                d = g if own is Action.ACT and g.action is not Action.ACT else Decision(own, "direct:" + lr["direct"])
             else:
                 d = decide(mk(reg), ProposedCall(call.tool, {**call.args, "_confidence": lr["confidence"]}), state)
             lab = D.label_of(d)

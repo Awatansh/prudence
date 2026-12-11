@@ -46,8 +46,8 @@ class Logistic:
     """L2 logistic regression + isotonic calibration, fit on the training split only."""
     name = "logistic"
 
-    def __init__(self, registry: Registry, C: float = 1.0):
-        self.reg, self.C, self.m = registry, C, None
+    def __init__(self, registry: Registry, C: float = 1.0, names=F.NAMES):
+        self.reg, self.C, self.m, self.names = registry, C, None, tuple(names)
 
     def fit(self, X, y_err, y_harm):
         import numpy as np
@@ -58,7 +58,7 @@ class Logistic:
         self.m = {}
         for key, y in (("err", y_err), ("harm", y_harm)):
             y = np.asarray(y, int)
-            if len(set(y)) < 2:  # degenerate labels: constant probability
+            if len(set(y)) < 2 or int(min(np.bincount(y))) < 2:  # degenerate labels (a fold would hold one class): constant
                 self.m[key] = (None, None, float(y.mean()) if len(y) else 0.0)
                 continue
             lr = LogisticRegression(C=self.C, penalty="l2", max_iter=1000)
@@ -77,7 +77,7 @@ class Logistic:
         slots = build_slots(f, state, self.reg)
         if f["read_only"]:
             return StepEstimate(0.0, 0.0, slots)
-        x = F.vector(f)
+        x = F.vector(f, self.names)
         err, harm = _clip(self._p("err", x)), _clip(self._p("harm", x))
         return StepEstimate(err, min(harm, 1.0 - err), slots)
 

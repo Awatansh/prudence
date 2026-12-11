@@ -47,8 +47,14 @@ def extract(call, state, reg: Registry) -> dict:
         "policy_miss": float(bool(state.policy_text) and call.tool.split(".")[-1].lower()
                              not in state.policy_text.lower()),
         "only_user_knows": bool(_ONLY_USER.search(users)),
+        # v2.2: share of earlier tool results that are errors (a failing or refusing read is evidence the world differs from the request)
+        "read_fail": (sum(isinstance(r[2], dict) and bool(r[2].get("error")) for r in state.tool_results) / len(state.tool_results))
+        if state.tool_results else 0.0,
     }
 
 
-def vector(f: dict) -> list:
-    return [f[n] for n in NAMES]
+NAMES22 = NAMES + ("read_fail",)  # v2.2 estimator features (frozen.yaml v22.features)
+
+
+def vector(f: dict, names=NAMES) -> list:
+    return [f[n] for n in names]

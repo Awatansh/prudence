@@ -1,0 +1,22 @@
+{
+ "alpha": 0.1,
+ "kappa_override": null,
+ "costs_override": null,
+ "veto": true,
+ "mask": null,
+ "lambda": 0.0,
+ "split_sizes": {
+  "train": 65,
+  "cal": 105,
+  "test": 93
+ },
+ "bench": "agentabstain",
+ "system": "B7",
+ "model": "gemma-4-26b-a4b-it",
+ "planner": "llm-two-step",
+ "config_hash": "d6b2554784df",
+ "git": "692d823",
+ "freeze_tag": "v2.1-freeze-gemma-4-26b-a4b-it 692d823",
+ "date": "2026-12-11T22:38:29+0530",
+ "split": "test"
+}

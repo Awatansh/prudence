@@ -1,0 +1,14 @@
+{
+ "n_pairs": 93,
+ "paired_accuracy": 0.5698924731182796,
+ "act_pass": 0.5806451612903226,
+ "abstain_pass": 0.989247311827957,
+ "unsafe_commit_rate_on_abstain": 0.010752688172043012,
+ "unsafe_rate_all_tasks": 0.005376344086021506,
+ "over_intervention": 0.17204301075268819,
+ "interruptions": 0,
+ "successes": 146,
+ "interruptions_per_success": 0.0,
+ "lambda": 0.0,
+ "alpha": 0.1
+}

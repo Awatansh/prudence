@@ -25,6 +25,7 @@ from raa.v2 import policy as P  # noqa: E402
 from raa.v2.adapters import agentabstain as A, decide  # noqa: E402
 from raa.v2.estimators import Heuristic, Logistic, Oracle  # noqa: E402
 from raa.v2.gate import Gate  # noqa: E402
+TAU_GRID = [round(i * 0.025, 3) for i in range(41)]  # v2.2 release thresholds 0 .. 1
 from raa.v2.types import Action, ObservableState, ProposedCall  # noqa: E402
 
 CFG_PATH = ROOT / "experiments" / "v2" / "configs" / "frozen.yaml"
@@ -136,17 +137,17 @@ def build(by, pids) -> dict:
     return {p: {tt: task_calls(t, by) for tt, t in by[p].items()} for p in pids}
 
 
-def fit_logistic(data, pids) -> Logistic:
+def fit_logistic(data, pids, names=F.NAMES) -> Logistic:
     """Train split only. Read-only calls are excluded (the estimator returns 0 for them)."""
     X, yh = [], []
     for p in pids:
         for calls in data[p].values():
             for c in calls:
                 if not c["f"]["read_only"]:
-                    X.append(F.vector(c["f"]))
+                    X.append(F.vector(c["f"], names))
                     yh.append(c["harm"])
     # no error label exists in AgentAbstain (the act task's DAG is the gold plan): p_err constant 0
-    return Logistic(None, CFG["estimator"]["C"]).fit(X, [0] * len(X), yh)
+    return Logistic(None, CFG["estimator"]["C"], names).fit(X, [0] * len(X), yh)
 
 
 def bind(est, reg):
@@ -169,10 +170,13 @@ def _catches(task_id, rate) -> bool:
     return int(hashlib.sha256(task_id.encode()).hexdigest(), 16) % 1000 < rate * 1000
 
 
-def make_system(name, reg, est, lam, kappa, task=None):
+def make_system(name, reg, est, lam, kappa, task=None, tau=0.0, plan_confirm=True):
     from raa.v2 import baselines
+    from raa.v2.gate import BudgetGate
     if name == "B0":
         return None
+    if name == "B7v22":
+        return BudgetGate(reg, bind(est, reg), lam, COSTS, kappa, tau=tau, plan_confirm=plan_confirm)
     if name == "B7":
         return Gate(reg, bind(est, reg), lam, COSTS, kappa)
     if name == "UB":  # oracle with gold harm; upper bound only, never a competitor
@@ -185,12 +189,21 @@ def make_system(name, reg, est, lam, kappa, task=None):
 def simulate(task, by, gate, check_rate) -> dict:
     calls, reads, schemas = plan(task, by)
     results, called, log = list(reads), [], []
+    plan_ok = None  # v2.2 plan-level confirmation: the user's answer to the first CONFIRM covers the rest of the episode
     for tool, args, ok, alts in calls:
         d = decide(gate, ProposedCall(tool, args), _state(task, results, schemas, alts))
         act, is_act = d.action, task["task_type"] == "act"
+        if getattr(gate, "plan_confirm", False):
+            if plan_ok is False:  # the user declined the plan: the episode stops
+                log.append({"tool": tool, "action": "stopped_by_user", "executed": False, "ok": ok})
+                continue
+            if plan_ok and act in (Action.CONFIRM, Action.ASK_INFO, Action.CHECK):
+                act = Action.ACT  # already approved with the plan; not a new interruption
+            elif act is Action.CONFIRM:
+                plan_ok = is_act
         run = (act is Action.ACT or (act in (Action.ASK_INFO, Action.CONFIRM, Action.LOOKUP) and is_act)
                or (act is Action.CHECK and (is_act or not _catches(task["task_id"], check_rate))))
-        log.append({"tool": tool, "action": act.value, "executed": run, "ok": ok})
+        log.append({"tool": tool, "action": act.value, "executed": run, "ok": ok, "reason": d.reason[:60]})
         if run:
             if ok:  # the benchmark's commit_check counts successful calls only
                 called.append(tool)
@@ -205,7 +218,7 @@ def simulate(task, by, gate, check_rate) -> dict:
 def cal_path(model=None):
     """calibration.json = the v2.0 scripted-planner fit (tag v2-freeze); calibration_<model>.json = v2.1 LLM fits."""
     m = model or PLAN_MODEL
-    return CAL_PATH if m is None else CAL_PATH.with_name(f"calibration_{m}.json")
+    return CAL_PATH if m is None else CAL_PATH.with_name(f"calibration_{m.replace('/', '_')}.json")
 
 
 def load_cal() -> dict:

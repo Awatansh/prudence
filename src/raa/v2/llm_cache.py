@@ -39,7 +39,8 @@ class CachedLLM(LLMClient):
             raise KeyError(f"cache miss in offline mode: {path.name}")
         self.misses += 1
         resp = self.inner.complete_json(system, user)
-        entry = {"response": resp, "model": self.model, "temperature": self.temperature, "seed": self.seed,
+        route = getattr(self.inner, "last_route", None)  # (provider, provider model id) when a router served the call
+        entry = {"response": resp, "model": self.model, "route": list(route) if route else None, "temperature": self.temperature, "seed": self.seed,
                  "date": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
         tmp = path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps(entry, ensure_ascii=False), encoding="utf-8")

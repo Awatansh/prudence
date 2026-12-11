@@ -25,3 +25,9 @@ models:                     # LLM planners (Gemini API free tier). hosted: gemin
   used_in_frozen_runs: [gemini-3.1-flash-lite, gemma-4-26b-a4b-it]
   temperature: 0.2
   tau2: {agent: gemini/gemma-4-26b-a4b-it, user: gemini/gemma-4-31b-it, domain: airline, split: test, tasks: 20, gate_B7: heuristic_lambda0}
+v22:                        # v2.2 gate B7v22 (tags v2.2-freeze-<model>), designed on gemma-4-26b train/cal only (DEVIATIONS 37-41)
+  features: [not_read_only, irreversible, external, destructive, n_missing, frac_unsupported, inconsistency, unconfident, policy_miss, read_fail]
+  plan_confirm: true        # one confirmation per episode covers the remaining writes; a declined plan stops the episode
+  tau: crc_then_min_cost    # release grid 0..1 step 0.025; CRC bound on cal unsafe (alpha), then min cal cost harm*unsafe + confirm*interruptions
+  delegationbench: guard_own_decision   # keep the model's direct answer; the verbalised gate may only turn its ACT into a question
+  router_models: {strong: openai/gpt-oss-120b, small: openai/gpt-oss-20b, provider: groq, agentabstain_pairs: 110, prompt: compact}

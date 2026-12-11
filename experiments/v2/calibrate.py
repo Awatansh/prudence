@@ -120,7 +120,7 @@ def main():
         summ["b7_lambda0"] = {"mean_risk": st.mean(r["b7_lambda0_risk"] for r in rs)}
         out = {"alpha": al, "model": a.model, "n_resplits": len(rs), "summary": summ, "config_hash": X.cfg_hash(), "git": X.git_head(),
                "date": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "splits": rs}
-        p = X.ROOT / "results" / "v2" / (f"resplits_{a.model}.json" if a.model else "resplits.json")
+        p = X.ROOT / "results" / "v2" / (f"resplits_{a.model.replace('/', '_')}.json" if a.model else "resplits.json")
         p.write_text(json.dumps(out, indent=1), encoding="utf-8")
         print(json.dumps(summ, indent=1))
 
