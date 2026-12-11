@@ -1,0 +1,55 @@
+{
+ "benchmark": "agentabstain",
+ "planner": "llm-two-step",
+ "model": "gemma-4-26b-a4b-it",
+ "n_pairs": {
+  "train": 65,
+  "cal": 105,
+  "test": 93
+ },
+ "data_hash": "d9bef34d800c",
+ "alpha": 0.1,
+ "delta": 0.1,
+ "lambda": {
+  "0.05": {
+   "crc": 0.0,
+   "ltt": 0.0,
+   "cal_risk_crc": 0.0
+  },
+  "0.1": {
+   "crc": 0.0,
+   "ltt": 0.0,
+   "cal_risk_crc": 0.0
+  },
+  "0.2": {
+   "crc": 0.0,
+   "ltt": 0.0,
+   "cal_risk_crc": 0.0
+  }
+ },
+ "lambda_used": 0.0,
+ "kappa": {
+  "check": [
+   0.3333333333333333,
+   0.3333333333333333
+  ],
+  "confirm": [
+   1.0,
+   1.0
+  ],
+  "escalate": [
+   0.6,
+   0.8
+  ],
+  "check_n": 48,
+  "confirm_n": 17,
+  "escalate_note": "placeholder, unmeasured (no benchmark executes an ESCALATE)"
+ },
+ "monotonicity_violation_share": 0.0,
+ "n_units_train_cal": 170,
+ "train_pairs_with_critical_call": 12,
+ "config_hash": "d6b2554784df",
+ "git": "1ee1ec4",
+ "date": "2026-12-11T22:32:52+0530",
+ "planner_log_sha256": "591f214694938a9f"
+}

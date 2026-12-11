@@ -1,0 +1,20 @@
+{
+ "note": "Free-tier limits of the Gemini API key in .env, transcribed verbatim from the 429 errors returned on 2026-12-11 (logged in results/v2/llm/queue_*.err, results/v2/llm/run_tau2*.log and printed by .agents/scratch/q.py / q2.py). The key value was never printed.",
+ "limits": [
+  {"model": "gemini-3.1-flash-lite", "metric": "generate_content_free_tier_requests", "limit": 500, "per": "day",
+   "observed": "hit at 19:40-20:31 IST after 239 of 526 AgentAbstain tasks (2 calls per task) plus probes; 'Please retry in 16h52m'"},
+  {"model": "gemini-3.5-flash-lite (alias gemini-flash-lite-latest)", "metric": "generate_content_free_tier_requests", "limit": 500, "per": "day",
+   "observed": "hit during the first live tau2 run (agent + user), after 9 B0 simulations"},
+  {"model": "gemini-3.6-flash (alias gemini-3.5-flash)", "metric": "generate_content_free_tier_requests", "limit": 20, "per": "day",
+   "observed": "hit in the second live tau2 attempt before any simulation finished"},
+  {"model": "gemini-3.1-flash-lite", "metric": "requests per minute", "limit": "~15", "per": "minute",
+   "observed": "16 calls in 16.6 s then 429, recovered after a minute (results/v2/qp_gemini-3.1-flash-lite.log)"},
+  {"model": "gemma-4-26b-a4b-it", "metric": "generate_content_free_tier_input_token_count", "limit": 16000, "per": "minute",
+   "observed": "two 3000-word prompts pass, the third is refused ('Please retry in 50s')"},
+  {"model": "gemma-4-31b-it", "metric": "generate_content_free_tier_input_token_count", "limit": "16000 (same 429 text)", "per": "minute",
+   "observed": "429 retries in results/v2/llm/queue_gemma31b.err"},
+  {"model": "gemini-4-neon", "metric": "429 on first call", "limit": 0, "per": "day", "observed": "results of llm_probe on 2026-12-11 19:41"},
+  {"model": "gemini-2.5-flash, gemini-2.5-flash-lite", "metric": "404 'no longer available to new users'", "limit": null, "per": null, "observed": "llm_probe 19:41"}
+ ],
+ "consequence": "Only the two Gemma models can carry the full AgentAbstain, DelegationBench, pairs and tau2 runs on this key today. The hosted Gemini models cannot: a full AgentAbstain run needs 1052 calls, above the 500/day cap."
+}

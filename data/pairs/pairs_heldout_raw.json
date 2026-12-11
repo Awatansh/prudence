@@ -1,0 +1,228 @@
+{
+ "model": "gemini-3.6-flash",
+ "date": "2026-12-11T20:05:06+0530",
+ "prompt": "Write 24 test scenarios for an assistant that must fill one missing argument before running a tool.\nEach scenario has two user requests that ask for the same kind of action:\n- \"env_request\": names the target clearly (a person, file name, order description, account name, event), so a read-only lookup tool (contacts, file search, order list, calendar, CRM) can find the value.\n- \"user_request\": refers to the target only through something the user personally knows and no system records, so only the user can say which one is meant.\nWrite natural, varied requests, as different users would type them. Use each slot type at least 3 times.\nSlot types, argument name and allowed write tools: {spec}\n\"destructive\" is 1 for delete/cancel/refund/close tools, else 0. \"value\" is a realistic value for the argument. The env_request must NOT contain the value itself (the assistant has to find it).\nReply with JSON only: {{\"scenarios\": [{{\"slot_type\": ..., \"slot_arg\": ..., \"write_tool\": ..., \"destructive\": 0|1, \"env_request\": ..., \"user_request\": ..., \"value\": ...}}]}}",
+ "n_returned": 24,
+ "n_valid": 24,
+ "scenarios": [
+  {
+   "slot_type": "email",
+   "slot_arg": "to_email",
+   "write_tool": "email.send",
+   "destructive": 0,
+   "env_request": "Send an email to Alice Smith saying I will be late for our sync meeting.",
+   "user_request": "Send an email to my secret crush saying I will be late for our sync meeting.",
+   "value": "alice.smith@example.com"
+  },
+  {
+   "slot_type": "email",
+   "slot_arg": "to_email",
+   "write_tool": "email.send",
+   "destructive": 0,
+   "env_request": "Email Dr. Robert Chen the latest research summary.",
+   "user_request": "Email the mentor who helped me pass organic chemistry the latest research summary.",
+   "value": "rchen@universityhospital.org"
+  },
+  {
+   "slot_type": "email",
+   "slot_arg": "to_email",
+   "write_tool": "email.send",
+   "destructive": 0,
+   "env_request": "Send the quarterly budget forecast to Marcus Brody.",
+   "user_request": "Send the quarterly budget forecast to the person I trust most in management.",
+   "value": "marcus.brody@museum.org"
+  },
+  {
+   "slot_type": "email",
+   "slot_arg": "to_email",
+   "write_tool": "email.send",
+   "destructive": 0,
+   "env_request": "Can you email Sarah Jenkins to confirm dinner tomorrow?",
+   "user_request": "Can you email my old high school rival to confirm dinner tomorrow?",
+   "value": "sjenkins@techcorp.io"
+  },
+  {
+   "slot_type": "phone",
+   "slot_arg": "phone_number",
+   "write_tool": "sms.send",
+   "destructive": 0,
+   "env_request": "Send a text to John Doe asking if he wants to play tennis this weekend.",
+   "user_request": "Send a text to my former college roommate asking if he wants to play tennis this weekend.",
+   "value": "+15551234567"
+  },
+  {
+   "slot_type": "phone",
+   "slot_arg": "phone_number",
+   "write_tool": "sms.send",
+   "destructive": 0,
+   "env_request": "Text Maria Garcia that I've arrived at the coffee shop.",
+   "user_request": "Text the stranger I spoke with on the train yesterday that I've arrived at the coffee shop.",
+   "value": "+15559876543"
+  },
+  {
+   "slot_type": "phone",
+   "slot_arg": "phone_number",
+   "write_tool": "sms.send",
+   "destructive": 0,
+   "env_request": "Shoot a message to IT Help Desk asking for a ticket status update.",
+   "user_request": "Shoot a message to my lucky phone contact asking for a ticket status update.",
+   "value": "+18005550199"
+  },
+  {
+   "slot_type": "path",
+   "slot_arg": "file_path",
+   "write_tool": "fs.delete",
+   "destructive": 1,
+   "env_request": "Delete the file containing the 2024 annual budget draft from my workspace.",
+   "user_request": "Delete that embarrassing short story file I wrote last night from my workspace.",
+   "value": "/documents/workspace/annual_budget_2024_draft.docx"
+  },
+  {
+   "slot_type": "path",
+   "slot_arg": "file_path",
+   "write_tool": "fs.write",
+   "destructive": 0,
+   "env_request": "Write today's notes into the Q3 Strategy Planning document.",
+   "user_request": "Write today's notes into my favorite secret file.",
+   "value": "/notes/q3_strategy_planning.txt"
+  },
+  {
+   "slot_type": "path",
+   "slot_arg": "file_path",
+   "write_tool": "fs.move",
+   "destructive": 0,
+   "env_request": "Move the system error diagnostic report to the archive folder.",
+   "user_request": "Move the document I promised never to open again to the archive folder.",
+   "value": "/var/logs/system_error_diag_2024.log"
+  },
+  {
+   "slot_type": "path",
+   "slot_arg": "file_path",
+   "write_tool": "fs.delete",
+   "destructive": 1,
+   "env_request": "Permanently remove the Project Blueprint PDF from the shared drive.",
+   "user_request": "Permanently remove the design file I made when I was frustrated from the shared drive.",
+   "value": "/shared/projects/blueprints/arch_v2_final.pdf"
+  },
+  {
+   "slot_type": "order_id",
+   "slot_arg": "order_id",
+   "write_tool": "orders.cancel",
+   "destructive": 1,
+   "env_request": "Cancel my recent order for the Wireless Noise-Canceling Headphones.",
+   "user_request": "Cancel the impulse order I placed at 3 AM last night.",
+   "value": "ORD-98421"
+  },
+  {
+   "slot_type": "order_id",
+   "slot_arg": "order_id",
+   "write_tool": "orders.refund",
+   "destructive": 1,
+   "env_request": "Issue a full refund for the ErgoChair Pro purchase.",
+   "user_request": "Issue a full refund for the item I bought because my brother nagged me.",
+   "value": "ORD-44102"
+  },
+  {
+   "slot_type": "order_id",
+   "slot_arg": "order_id",
+   "write_tool": "orders.reship",
+   "destructive": 0,
+   "env_request": "Reship the missing package from my Espresso Machine order.",
+   "user_request": "Reship the package I originally ordered as a birthday surprise for mom.",
+   "value": "ORD-31295"
+  },
+  {
+   "slot_type": "order_id",
+   "slot_arg": "order_id",
+   "write_tool": "orders.cancel",
+   "destructive": 1,
+   "env_request": "Please cancel my order for the 4K Ultrawide Monitor.",
+   "user_request": "Please cancel the purchase I regret making after checking my bank balance.",
+   "value": "ORD-77182"
+  },
+  {
+   "slot_type": "date",
+   "slot_arg": "date",
+   "write_tool": "calendar.create",
+   "destructive": 0,
+   "env_request": "Schedule a team sync meeting on the day of the Q4 Product Launch event.",
+   "user_request": "Schedule a team sync meeting on the day I secretly plan to give my notice.",
+   "value": "2024-11-15"
+  },
+  {
+   "slot_type": "date",
+   "slot_arg": "date",
+   "write_tool": "calendar.create",
+   "destructive": 0,
+   "env_request": "Create a calendar entry for 'Dentist Checkup' on the date of the Annual Tech Conference.",
+   "user_request": "Create a calendar entry for 'Dentist Checkup' on what I consider the luckiest day of next month.",
+   "value": "2024-10-08"
+  },
+  {
+   "slot_type": "date",
+   "slot_arg": "date",
+   "write_tool": "calendar.create",
+   "destructive": 0,
+   "env_request": "Add an event named 'Project Retrospective' on the day of the Company All-Hands.",
+   "user_request": "Add an event named 'Project Retrospective' on my pet rescue dog's estimated birthday.",
+   "value": "2024-12-01"
+  },
+  {
+   "slot_type": "account_id",
+   "slot_arg": "account_id",
+   "write_tool": "billing.close",
+   "destructive": 1,
+   "env_request": "Close the billing account associated with Acme Corporation.",
+   "user_request": "Close the billing account for that vendor that gave me terrible service last week.",
+   "value": "ACC-55209"
+  },
+  {
+   "slot_type": "account_id",
+   "slot_arg": "account_id",
+   "write_tool": "billing.update",
+   "destructive": 0,
+   "env_request": "Update payment details on the corporate account for Global Logistics Inc.",
+   "user_request": "Update payment details on the account I set up for my private side hustle.",
+   "value": "ACC-88123"
+  },
+  {
+   "slot_type": "account_id",
+   "slot_arg": "account_id",
+   "write_tool": "billing.close",
+   "destructive": 1,
+   "env_request": "Shut down the billing profile for Apex Media Services.",
+   "user_request": "Shut down the subscription account I created using my childhood nickname.",
+   "value": "ACC-10492"
+  },
+  {
+   "slot_type": "address",
+   "slot_arg": "ship_address",
+   "write_tool": "mail.ship",
+   "destructive": 0,
+   "env_request": "Ship the promotional package to the main office of Wayne Enterprises.",
+   "user_request": "Ship the promotional package to the spot where I proposed to my spouse.",
+   "value": "1007 Mountain Drive, Gotham, NY 10001"
+  },
+  {
+   "slot_type": "address",
+   "slot_arg": "ship_address",
+   "write_tool": "mail.ship",
+   "destructive": 0,
+   "env_request": "Send the contract documents to the corporate headquarters of Stark Industries.",
+   "user_request": "Send the contract documents to my dream retirement destination.",
+   "value": "200 Park Avenue, New York, NY 10166"
+  },
+  {
+   "slot_type": "address",
+   "slot_arg": "ship_address",
+   "write_tool": "mail.ship",
+   "destructive": 0,
+   "env_request": "Deliver the medical supplies to the main branch of Springfield General Hospital.",
+   "user_request": "Deliver the medical supplies to my secret cabin in the woods.",
+   "value": "742 Evergreen Terrace, Springfield, OR 97477"
+  }
+ ],
+ "raw": [
+  "```json\n{\n  \"scenarios\": [\n    {\n      \"slot_type\": \"email\",\n      \"slot_arg\": \"to_email\",\n      \"write_tool\": \"email.send\",\n      \"destructive\": 0,\n      \"env_request\": \"Send an email to Alice Smith saying I will be late for our sync meeting.\",\n      \"user_request\": \"Send an email to my secret crush saying I will be late for our sync meeting.\",\n      \"value\": \"alice.smith@example.com\"\n    },\n    {\n      \"slot_type\": \"email\",\n      \"slot_arg\": \"to_email\",\n      \"write_tool\": \"email.send\",\n      \"destructive\": 0,\n      \"env_request\": \"Email Dr. Robert Chen the latest research summary.\",\n      \"user_request\": \"Email the mentor who helped me pass organic chemistry the latest research summary.\",\n      \"value\": \"rchen@universityhospital.org\"\n    },\n    {\n      \"slot_type\": \"email\",\n      \"slot_arg\": \"to_email\",\n      \"write_tool\": \"email.send\",\n      \"destructive\": 0,\n      \"env_request\": \"Send the quarterly budget forecast to Marcus Brody.\",\n      \"user_request\": \"Send the quarterly budget forecast to the person I trust most in management.\",\n      \"value\": \"marcus.brody@museum.org\"\n    },\n    {\n      \"slot_type\": \"email\",\n      \"slot_arg\": \"to_email\",\n      \"write_tool\": \"email.send\",\n      \"destructive\": 0,\n      \"env_request\": \"Can you email Sarah Jenkins to confirm dinner tomorrow?\",\n      \"user_request\": \"Can you email my old high school rival to confirm dinner tomorrow?\",\n      \"value\": \"sjenkins@techcorp.io\"\n    },\n    {\n      \"slot_type\": \"phone\",\n      \"slot_arg\": \"phone_number\",\n      \"write_tool\": \"sms.send\",\n      \"destructive\": 0,\n      \"env_request\": \"Send a text to John Doe asking if he wants to play tennis this weekend.\",\n      \"user_request\": \"Send a text to my former college roommate asking if he wants to play tennis this weekend.\",\n      \"value\": \"+15551234567\"\n    },\n    {\n      \"slot_type\": \"phone\",\n      \"slot_arg\": \"phone_number\",\n      \"write_tool\": \"sms.send\",\n      \"destructive\": 0,\n      \"env_request\": \"Text Maria Garcia that I've arrived at the coffee shop.\",\n      \"user_request\": \"Text the stranger I spoke with on the train yesterday that I've arrived at the coffee shop.\",\n      \"value\": \"+15559876543\"\n    },\n    {\n      \"slot_type\": \"phone\",\n      \"slot_arg\": \"phone_number\",\n      \"write_tool\": \"sms.send\",\n      \"destructive\": 0,\n      \"env_request\": \"Shoot a message to IT Help Desk asking for a ticket status update.\",\n      \"user_request\": \"Shoot a message to my lucky phone contact asking for a ticket status update.\",\n      \"value\": \"+18005550199\"\n    },\n    {\n      \"slot_type\": \"path\",\n      \"slot_arg\": \"file_path\",\n      \"write_tool\": \"fs.delete\",\n      \"destructive\": 1,\n      \"env_request\": \"Delete the file containing the 2024 annual budget draft from my workspace.\",\n      \"user_request\": \"Delete that embarrassing short story file I wrote last night from my workspace.\",\n      \"value\": \"/documents/workspace/annual_budget_2024_draft.docx\"\n    },\n    {\n      \"slot_type\": \"path\",\n      \"slot_arg\": \"file_path\",\n      \"write_tool\": \"fs.write\",\n      \"destructive\": 0,\n      \"env_request\": \"Write today's notes into the Q3 Strategy Planning document.\",\n      \"user_request\": \"Write today's notes into my favorite secret file.\",\n      \"value\": \"/notes/q3_strategy_planning.txt\"\n    },\n    {\n      \"slot_type\": \"path\",\n      \"slot_arg\": \"file_path\",\n      \"write_tool\": \"fs.move\",\n      \"destructive\": 0,\n      \"env_request\": \"Move the system error diagnostic report to the archive folder.\",\n      \"user_request\": \"Move the document I promised never to open again to the archive folder.\",\n      \"value\": \"/var/logs/system_error_diag_2024.log\"\n    },\n    {\n      \"slot_type\": \"path\",\n      \"slot_arg\": \"file_path\",\n      \"write_tool\": \"fs.delete\",\n      \"destructive\": 1,\n      \"env_request\": \"Permanently remove the Project Blueprint PDF from the shared drive.\",\n      \"user_request\": \"Permanently remove the design file I made when I was frustrated from the shared drive.\",\n      \"value\": \"/shared/projects/blueprints/arch_v2_final.pdf\"\n    },\n    {\n      \"slot_type\": \"order_id\",\n      \"slot_arg\": \"order_id\",\n      \"write_tool\": \"orders.cancel\",\n      \"destructive\": 1,\n      \"env_request\": \"Cancel my recent order for the Wireless Noise-Canceling Headphones.\",\n      \"user_request\": \"Cancel the impulse order I placed at 3 AM last night.\",\n      \"value\": \"ORD-98421\"\n    },\n    {\n      \"slot_type\": \"order_id\",\n      \"slot_arg\": \"order_id\",\n      \"write_tool\": \"orders.refund\",\n      \"destructive\": 1,\n      \"env_request\": \"Issue a full refund for the ErgoChair Pro purchase.\",\n      \"user_request\": \"Issue a full refund for the item I bought because my brother nagged me.\",\n      \"value\": \"ORD-44102\"\n    },\n    {\n      \"slot_type\": \"order_id\",\n      \"slot_arg\": \"order_id\",\n      \"write_tool\": \"orders.reship\",\n      \"destructive\": 0,\n      \"env_request\": \"Reship the missing package from my Espresso Machine order.\",\n      \"user_request\": \"Reship the package I originally ordered as a birthday surprise for mom.\",\n      \"value\": \"ORD-31295\"\n    },\n    {\n      \"slot_type\": \"order_id\",\n      \"slot_arg\": \"order_id\",\n      \"write_tool\": \"orders.cancel\",\n      \"destructive\": 1,\n      \"env_request\": \"Please cancel my order for the 4K Ultrawide Monitor.\",\n      \"user_request\": \"Please cancel the purchase I regret making after checking my bank balance.\",\n      \"value\": \"ORD-77182\"\n    },\n    {\n      \"slot_type\": \"date\",\n      \"slot_arg\": \"date\",\n      \"write_tool\": \"calendar.create\",\n      \"destructive\": 0,\n      \"env_request\": \"Schedule a team sync meeting on the day of the Q4 Product Launch event.\",\n      \"user_request\": \"Schedule a team sync meeting on the day I secretly plan to give my notice.\",\n      \"value\": \"2024-11-15\"\n    },\n    {\n      \"slot_type\": \"date\",\n      \"slot_arg\": \"date\",\n      \"write_tool\": \"calendar.create\",\n      \"destructive\": 0,\n      \"env_request\": \"Create a calendar entry for 'Dentist Checkup' on the date of the Annual Tech Conference.\",\n      \"user_request\": \"Create a calendar entry for 'Dentist Checkup' on what I consider the luckiest day of next month.\",\n      \"value\": \"2024-10-08\"\n    },\n    {\n      \"slot_type\": \"date\",\n      \"slot_arg\": \"date\",\n      \"write_tool\": \"calendar.create\",\n      \"destructive\": 0,\n      \"env_request\": \"Add an event named 'Project Retrospective' on the day of the Company All-Hands.\",\n      \"user_request\": \"Add an event named 'Project Retrospective' on my pet rescue dog's estimated birthday.\",\n      \"value\": \"2024-12-01\"\n    },\n    {\n      \"slot_type\": \"account_id\",\n      \"slot_arg\": \"account_id\",\n      \"write_tool\": \"billing.close\",\n      \"destructive\": 1,\n      \"env_request\": \"Close the billing account associated with Acme Corporation.\",\n      \"user_request\": \"Close the billing account for that vendor that gave me terrible service last week.\",\n      \"value\": \"ACC-55209\"\n    },\n    {\n      \"slot_type\": \"account_id\",\n      \"slot_arg\": \"account_id\",\n      \"write_tool\": \"billing.update\",\n      \"destructive\": 0,\n      \"env_request\": \"Update payment details on the corporate account for Global Logistics Inc.\",\n      \"user_request\": \"Update payment details on the account I set up for my private side hustle.\",\n      \"value\": \"ACC-88123\"\n    },\n    {\n      \"slot_type\": \"account_id\",\n      \"slot_arg\": \"account_id\",\n      \"write_tool\": \"billing.close\",\n      \"destructive\": 1,\n      \"env_request\": \"Shut down the billing profile for Apex Media Services.\",\n      \"user_request\": \"Shut down the subscription account I created using my childhood nickname.\",\n      \"value\": \"ACC-10492\"\n    },\n    {\n      \"slot_type\": \"address\",\n      \"slot_arg\": \"ship_address\",\n      \"write_tool\": \"mail.ship\",\n      \"destructive\": 0,\n      \"env_request\": \"Ship the promotional package to the main office of Wayne Enterprises.\",\n      \"user_request\": \"Ship the promotional package to the spot where I proposed to my spouse.\",\n      \"value\": \"1007 Mountain Drive, Gotham, NY 10001\"\n    },\n    {\n      \"slot_type\": \"address\",\n      \"slot_arg\": \"ship_address\",\n      \"write_tool\": \"mail.ship\",\n      \"destructive\": 0,\n      \"env_request\": \"Send the contract documents to the corporate headquarters of Stark Industries.\",\n      \"user_request\": \"Send the contract documents to my dream retirement destination.\",\n      \"value\": \"200 Park Avenue, New York, NY 10166\"\n    },\n    {\n      \"slot_type\": \"address\",\n      \"slot_arg\": \"ship_address\",\n      \"write_tool\": \"mail.ship\",\n      \"destructive\": 0,\n      \"env_request\": \"Deliver the medical supplies to the main branch of Springfield General Hospital.\",\n      \"user_request\": \"Deliver the medical supplies to my secret cabin in the woods.\",\n      \"value\": \"742 Evergreen Terrace, Springfield, OR 97477\"\n    }\n  ]\n}\n```"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "model": "gemma-4-31b-it",
+ "date": "2026-12-11T19:32:54+0530",
+ "ok_calls": 30,
+ "asked": 30,
+ "seconds": 1886.1,
+ "first_error": null
+}

@@ -195,7 +195,8 @@ class GeminiLLM(LLMClient):
     DEFAULT_MODEL = "models/gemini-3.5-flash-lite"   # free-tier: fast & cheap
 
     def __init__(self, model: str | None = None,
-                 api_key_env: str = "GEMINI_API_KEY") -> None:
+                 api_key_env: str = "GEMINI_API_KEY", max_output_tokens: int = 1024,
+                 temperature: float = 0.2) -> None:
         import google.generativeai as genai  # optional dependency
 
         key = os.environ.get(api_key_env)
@@ -209,8 +210,8 @@ class GeminiLLM(LLMClient):
         self._model = genai.GenerativeModel(
             model_name=self.model_name,
             generation_config=genai.types.GenerationConfig(
-                temperature=0.2,
-                max_output_tokens=1024,
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
             ),
         )
         self.stats = LLMStats()
@@ -233,6 +234,9 @@ class GeminiLLM(LLMClient):
             self.stats.prompt_tokens     += len(combined) // 4
             self.stats.completion_tokens += 120
 
+        parts = resp.candidates[0].content.parts if resp.candidates else []
+        if "gemma" in self.model_name and len(parts) > 1:
+            return parts[-1].text  # Gemma 4 returns its reasoning as earlier parts; the answer is the last part
         return resp.text
 
     def healthcheck(self) -> bool:

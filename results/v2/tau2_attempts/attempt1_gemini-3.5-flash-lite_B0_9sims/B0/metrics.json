@@ -1,0 +1,7 @@
+{
+ "n_sims": 9,
+ "pass_rate": 0.4444444444444444,
+ "unauthorised_writes": 1,
+ "sims_with_unauthorised_write": 0.1111111111111111,
+ "interruptions": 0
+}

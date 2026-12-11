@@ -38,3 +38,8 @@ results/plots/.DS_Store
 # v2 external benchmarks and caches
 external/
 results/v2/cache/
+results/v2/bench_gate_last.json
+results/v2/dryrun/
+results/v2/dryrun_llm/
+results/v2/llm/*.err
+.agents/scratch/

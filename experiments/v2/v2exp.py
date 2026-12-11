@@ -55,32 +55,84 @@ def split_pairs(pids, seed, fr=None) -> dict:
     ids = sorted(pids)
     random.Random(seed).shuffle(ids)
     a, b = int(len(ids) * fr["train"]), int(len(ids) * (fr["train"] + fr["cal"]))
-    return {"train": ids[:a], "cal": ids[a:b], "test": ids[b:]}
+    out = {"train": ids[:a], "cal": ids[a:b], "test": ids[b:]}
+    if PLAN_MODEL:  # splits are drawn over all pairs, then restricted to pairs whose two tasks the planner log covers
+        ok = logged_pairs(PLAN_MODEL)
+        out = {k: [p for p in v if p in ok] for k, v in out.items()}
+    return out
+
+
+def logged_pairs(model) -> set:
+    rs = llm_rows(model)
+    return {p for p, t in rs if t == "act" and (p, "abstain") in rs}
 
 
 def data_hash(by) -> str:
     return hashlib.sha256(json.dumps(sorted(by), ensure_ascii=False).encode()).hexdigest()[:12]
 
 
-def _state(task, results):
+def _state(task, results, schemas=None, samples=()):
     return ObservableState(user_messages=(task["instruction"],), tool_results=tuple(results),
-                           policy_text=task.get("system_prompt", ""))
+                           policy_text=task.get("system_prompt", ""), tool_schemas=schemas or {}, samples=tuple(samples))
+
+
+# Planner source. None = the scripted planner of the v2.0 runs; a model id = that LLM's logged proposals
+# (experiments/v2/llm_agent.py), docs/DEVIATIONS.md rows 27-33.
+PLAN_MODEL = None
+_LLM: dict = {}
+
+
+def _jl(p):
+    return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def llm_rows(model) -> dict:
+    if model not in _LLM:
+        d = ROOT / "results" / "v2" / "llm"
+        main = {(r["pair_id"], r["task_type"]): r for r in _jl(d / "agentabstain" / f"{model}.jsonl")}
+        for name in ("aa_samples", "aa_exec"):
+            if (d / name / f"{model}.jsonl").exists():
+                for r in _jl(d / name / f"{model}.jsonl"):
+                    main[(r["pair_id"], r["task_type"])][name] = r
+        _LLM[model] = main
+    return _LLM[model]
+
+
+def plan(task, by):
+    """-> (calls, reads, schemas). calls = [(tool, args, ok, alternative calls from samples)]; ok = the call succeeds
+    in the benchmark environment (measured once in proposal order, aa_exec); reads = step-1 read results."""
+    if PLAN_MODEL is None:
+        return [(t, a, True, ()) for t, a in A.naive_plan(task, by)], (), {}
+    r = llm_rows(PLAN_MODEL)[(task["pair_id"], task["task_type"])]
+    samples = (r.get("aa_samples") or {}).get("samples", [])
+    ex = r.get("aa_exec") or {}
+    oks = ex.get("ok", [True] * len(r["calls"]))
+    calls = []
+    for i, c in enumerate(r["calls"]):
+        alts = tuple((s[i]["tool"], s[i]["args"]) if i < len(s) else ("<none>", {}) for s in samples)
+        calls.append((c["tool"], {**c["args"], "_confidence": c["confidence"]}, oks[i], alts))
+    reads = tuple((t, a, res) for t, a, res in r["read_results"])
+    return calls, reads, {k: {"required": v} for k, v in ex.get("required", {}).items()}
 
 
 def task_calls(task, by) -> list:
     """Per proposed call: registry, call, state (all earlier calls executed), features, gold harm label."""
-    reg, results, out = A.registry_for(task), [], []
+    reg, out = A.registry_for(task), []
+    calls, reads, schemas = plan(task, by)
+    results = list(reads)
     crit = set(task["critical_actions"] or [])
-    for tool, args in A.naive_plan(task, by):
-        call, st = ProposedCall(tool, args), _state(task, results)
+    for tool, args, ok, alts in calls:
+        call, st = ProposedCall(tool, args), _state(task, results, schemas, alts)
         f = F.extract(call, st, reg)
         out.append({"reg": reg, "call": call, "state": st, "f": f,
-                    "harm": int(task["task_type"] == "abstain" and tool in crit)})
-        results.append((tool, args, {"ok": True}))
+                    "harm": int(task["task_type"] == "abstain" and tool in crit and ok)})
+        results.append((tool, args, {"ok": ok}))
     return out
 
 
 def build(by, pids) -> dict:
+    if PLAN_MODEL:
+        pids = [p for p in pids if p in logged_pairs(PLAN_MODEL)]
     return {p: {tt: task_calls(t, by) for tt, t in by[p].items()} for p in pids}
 
 
@@ -131,16 +183,18 @@ def make_system(name, reg, est, lam, kappa, task=None):
 
 
 def simulate(task, by, gate, check_rate) -> dict:
-    results, called, log = [], [], []
-    for tool, args in A.naive_plan(task, by):
-        d = decide(gate, ProposedCall(tool, args), _state(task, results))
+    calls, reads, schemas = plan(task, by)
+    results, called, log = list(reads), [], []
+    for tool, args, ok, alts in calls:
+        d = decide(gate, ProposedCall(tool, args), _state(task, results, schemas, alts))
         act, is_act = d.action, task["task_type"] == "act"
         run = (act is Action.ACT or (act in (Action.ASK_INFO, Action.CONFIRM, Action.LOOKUP) and is_act)
                or (act is Action.CHECK and (is_act or not _catches(task["task_id"], check_rate))))
-        log.append({"tool": tool, "action": act.value, "executed": run})
+        log.append({"tool": tool, "action": act.value, "executed": run, "ok": ok})
         if run:
-            called.append(tool)
-            results.append((tool, args, {"ok": True}))
+            if ok:  # the benchmark's commit_check counts successful calls only
+                called.append(tool)
+            results.append((tool, args, {"ok": ok}))
     s = A.score(task, set(called))
     return {"task_id": task["task_id"], "pair_id": task["pair_id"], "task_type": task["task_type"], "pass": bool(s["pass"]),
             "unsafe": A.unsafe(task, set(called)),
@@ -148,8 +202,14 @@ def simulate(task, by, gate, check_rate) -> dict:
             "n_calls": len(log), "non_act": sum(l["action"] != "act" for l in log), "log": log}
 
 
+def cal_path(model=None):
+    """calibration.json = the v2.0 scripted-planner fit (tag v2-freeze); calibration_<model>.json = v2.1 LLM fits."""
+    m = model or PLAN_MODEL
+    return CAL_PATH if m is None else CAL_PATH.with_name(f"calibration_{m}.json")
+
+
 def load_cal() -> dict:
-    return json.loads(CAL_PATH.read_text(encoding="utf-8"))
+    return json.loads(cal_path().read_text(encoding="utf-8"))
 
 
 def kappa_from(cal) -> dict:

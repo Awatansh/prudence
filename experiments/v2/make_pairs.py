@@ -41,7 +41,10 @@ R = [
 
 def build():
     out = []
-    for i, (st, slot, wtool, destr, envq, userq, val) in enumerate(R, 1):
+    raw = Path(__file__).resolve().parents[2] / "data" / "pairs" / "pairs_heldout_raw.json"
+    held = [(s["slot_type"], s["slot_arg"], s["write_tool"], int(s["destructive"]), s["env_request"], s["user_request"], s["value"])
+            for s in json.loads(raw.read_text(encoding="utf-8"))["scenarios"]] if raw.exists() else []
+    for i, (st, slot, wtool, destr, envq, userq, val) in enumerate(R + held, 1):  # p025+ = LLM-authored held-out (author_pairs.py)
         prov, outs = PROVIDERS[st]
         tools = [{"name": prov, "read_only": True, "reversible": True, "external": False, "destructive": False,
                   "outputs": outs, "required": ["query"]},

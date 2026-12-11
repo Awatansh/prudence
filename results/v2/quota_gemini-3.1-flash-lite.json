@@ -1,0 +1,8 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-11T19:47:10+0530",
+ "ok_calls": 16,
+ "asked": 80,
+ "seconds": 16.6,
+ "first_error": "gemini call failed: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativel"
+}

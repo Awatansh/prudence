@@ -1,0 +1,12 @@
+{
+ "bench": "tau2",
+ "system": "B0",
+ "domain": "airline",
+ "split": "test",
+ "trials": 1,
+ "agent_llm": "gemini/gemini-3.5-flash-lite",
+ "user_llm": "gemini/gemini-flash-lite-latest",
+ "source": "external/tau2-bench/data/simulations/live_airline_B0_t1/results.json",
+ "sim_timestamp": "2026-12-11T20:02:06.111235",
+ "collected": "2026-12-11T20:36:15+0530"
+}

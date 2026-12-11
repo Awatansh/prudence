@@ -1,0 +1,24 @@
+diff --git a/src/raa/metrics.py b/src/raa/metrics.py
+index 91f4534..88d645a 100644
+--- a/src/raa/metrics.py
++++ b/src/raa/metrics.py
+@@ -91,6 +91,7 @@ def compute_system_metrics(system: str, traces: list[RunTrace]) -> SystemMetrics
+         recovered = err > 0 and t.success
+         total_recover += recovered
+ 
++        has_scored = False
+         for (_tool, action), truth, ok in zip(
+                 t.decisions, t.decisions_expected, t.decisions_ok):
+             if not action or not truth:
+@@ -99,6 +100,11 @@ def compute_system_metrics(system: str, traces: list[RunTrace]) -> SystemMetrics
+                 confusion[(truth, action)] += 1
+                 scored += 1
+                 correct += ok
++                has_scored = True
++                
++        if not has_scored and t.success:
++            scored += 1
++            correct += 1
+ 
+     n = len(traces)
+     m.success_rate /= n

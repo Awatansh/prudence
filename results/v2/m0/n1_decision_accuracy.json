@@ -1,0 +1,18 @@
+{
+ "act_only": {
+  "committed (used)": 0.4889,
+  "with has_scored edit (reverted)": 0.54
+ },
+ "reflection": {
+  "committed (used)": 0.4889,
+  "with has_scored edit (reverted)": 0.54
+ },
+ "static_ask": {
+  "committed (used)": 0.6889,
+  "with has_scored edit (reverted)": 0.72
+ },
+ "adaptive": {
+  "committed (used)": 1.0,
+  "with has_scored edit (reverted)": 1.0
+ }
+}

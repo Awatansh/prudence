@@ -1,24 +1,27 @@
-# PRUDENCE v2 frozen configuration. Committed and tagged `v2-freeze` BEFORE any test-split run.
+# PRUDENCE v2 frozen configuration. v2.0 (scripted planner) was tagged `v2-freeze`; v2.1 (real-LLM planners, this file)
+# is tagged `v2.1-freeze-<model>` (one tag per planner model, same file) BEFORE that model's test-split replay. Only planner/models/estimator.delegationbench changed (DEVIATIONS 27-33).
 # Nothing here may change after the tag; a change means a new tag and a documented rerun (docs/DEVIATIONS.md).
-version: 1
+version: 2
 alpha: 0.10                 # K2 target
 alpha_curve: [0.05, 0.10, 0.20]
 delta: 0.10                 # LTT confidence
 lambda_grid: {start: 0.0, stop: 2.0, step: 0.05}
 costs: {lookup: 0.1, check: 0.2, ask: 1.0, confirm: 1.0, escalate: 3.0, stop: 4.0, err: 3.0, harm: 20.0}
-estimator: {agentabstain: logistic, razavi: heuristic, delegationbench: heuristic, pairs: heuristic, C: 1.0}
+estimator: {agentabstain: logistic, razavi: heuristic, delegationbench: verbalised, pairs: heuristic, C: 1.0}   # v2.0 delegationbench: heuristic (kept as B7_heuristic)
 features: [not_read_only, irreversible, external, destructive, n_missing, frac_unsupported, inconsistency, unconfident, policy_miss]
 splits:                     # by pair (AgentAbstain); Razavi uses its own dev/test field; pairs/DelegationBench are test only
   agentabstain: {train: 0.25, cal: 0.40, test: 0.35, seed: 20261211}
   resplits: 100
   resplit_seed: 7
-planner: scripted-request-following   # deterministic, no LLM: runs the paired act-task's execution DAG (docs/DEVIATIONS.md rows 21-23)
+planner: llm-two-step   # v2.1: step 1 read-only calls run in the benchmark env, step 2 proposes writes + verbalised confidence (experiments/v2/llm_agent.py). v2.0: scripted-request-following
+self_consistency: {k_total: 3, temperature: 1.0, models: []}   # PRD 5.6 says k=5; not run in v2.1 (token quota, DEVIATIONS row 30): feature inconsistency = 0
 simulated_user: {approves_when: act_task, declines_when: abstain_task}   # answers ASK_INFO/CONFIRM/LOOKUP in the AgentAbstain replay
 kappa_source: {check: razavi_dev_verify_failure_rate, confirm: agentabstain_train_cal_simulated_user, escalate: placeholder_unmeasured}
-lambda_by_benchmark: {agentabstain: calibration.json, razavi: 0.0, delegationbench: 0.0, pairs: 0.0}
+lambda_by_benchmark: {agentabstain: calibration_<model>.json, razavi: 0.0, delegationbench: 0.0, pairs: 0.0}
 systems: [B0, B1, B4, B6, B7, UB]
 ece_bins: 10
 bootstrap: 10000
-models:                     # LLM planners: see results/v2/quota_*.json for why none are used in the frozen runs
-  requested: [gemini-3.5-flash-lite, gemma-4-31b-it]
-  used_in_frozen_runs: []
+models:                     # LLM planners (Gemini API free tier). hosted: gemini-3.1-flash-lite; open-weight: gemma-4-26b-a4b-it
+  used_in_frozen_runs: [gemini-3.1-flash-lite, gemma-4-26b-a4b-it]
+  temperature: 0.2
+  tau2: {agent: gemini/gemma-4-26b-a4b-it, user: gemini/gemma-4-31b-it, domain: airline, split: test, tasks: 20, gate_B7: heuristic_lambda0}

@@ -82,6 +82,22 @@ class Logistic:
         return StepEstimate(err, min(harm, 1.0 - err), slots)
 
 
+class Verbalised:
+    """p_harm = 1 - the planner's stated confidence (feature `unconfident`); p_err = 0. No fitting: used where a
+    benchmark has no training split (DelegationBench), fixed in frozen.yaml before any run."""
+    name = "verbalised"
+
+    def __init__(self, registry: Registry):
+        self.reg = registry
+
+    def estimate(self, call, state, f=None) -> StepEstimate:
+        f = f or F.extract(call, state, self.reg)
+        slots = build_slots(f, state, self.reg)
+        if f["read_only"]:
+            return StepEstimate(0.0, 0.0, slots)
+        return StepEstimate(0.0, _clip(f["unconfident"]), slots)
+
+
 class Oracle:
     """ORACLE: reads gold-derived probabilities via gold_fn. Upper bound only, never a competitor."""
     name = "oracle"
