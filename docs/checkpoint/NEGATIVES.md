@@ -1,4 +1,4 @@
-# PRUDENCE v2: NEGATIVES
+﻿# PRUDENCE v2: NEGATIVES
 
 Checkpoint date: 2026-12-12 (state of HEAD 072ee92, tree of 2026-12-11 late evening IST). Counterpart of POSITIVES.md.
 Protocol: `.agents/checkpoint/PROTOCOL.md`. Run state and resume commands: `.agents/checkpoint/RUN_STATE.md`.
@@ -842,3 +842,91 @@ Item IDs match section 13. Every item is OPEN unless stated. No item here has be
 | `results/v2/quota_2026-12-11.json` | provider limits |
 | `data/pairs/agreement.json` | labeller kappa |
 | `results/v2/llm/agentabstain/*.jsonl` | planner log line counts: gemma-26b 526, gemma-31b 439, gemini-3.1-flash-lite 239 |
+
+
+---
+
+## Moved from POSITIVES.md
+
+Negative, limiting and caveat content removed from the previous POSITIVES.md (checkpoint 2026-12-12). Points already covered above are not repeated; each item below was not stated in this file before.
+Numbers are from the same sources as the rest of this file.
+
+### M1. Honesty banner (previous section 0)
+
+- The independent verifiers (a, b, c, d) all returned `approved=false` (`.agents/tasks/prudence-v2/verdict.md`).
+- Only K9 (gate overhead) and K10 (reproducibility) pass; K1 to K8 are FAIL or not measured (`docs/KPI_REPORT.md`).
+- The converge loop was ended by the user and the wrap-up checkpoint is partial.
+- Every measured model-level number comes from one planner, `gemma-4-26b-a4b-it`. The two KPI models stopped at 63/220 and 66/220 tasks and were never replayed.
+- Any figure measured only on a subset must carry the label "exploratory subset" next to the full-set number.
+- Do not present the K-table as a pass table. For K2 and K8 the number alone meets the target, but the report requires every KPI model, so it prints FAIL. No pass may be claimed for those two.
+
+### M2. Status labels for the novelty claims (previous section 3)
+
+- N1 status: partially supported, not established. The 0.604 headline mixes project-authored pairs (24 of 24) with held-out pairs (5 of 24). The first 24 labels were built from the same "only the user knows" idea the gate uses, so they are circular. With n=24 the held-out edge (5/24 vs 3/24) is not significant on its own; no CI is reported for it. One planner model only. What would turn it into a result: independent human-authored pairs, at least two planner models, a registry learned from tool logs instead of regex flags.
+- N2 status: not established. CRC and LTT both select lambda = 0 on this model (`lambda_used` 0.0), so the core knob did nothing on the test split. Safety on the test split comes from the cost rule plus a simulated user who declines every confirmation on abstain tasks, so 0/93 must not be presented as real-user safety. The kappa sweep supports the premise that leaks matter, not that CRC picks a useful lambda.
+- N3 status: measured, descriptive, not a superiority claim. The v2.0 half comes from a scripted planner that gave the gate no signal (lambda 0). Over-intervention does not close: B7v22 0.172 vs UB 0.000.
+- Novelty summary: N1 weakness is 5/24 on held-out pairs and circular labels on the first 24; N2 weakness is lambda = 0, flat ablations, simulated user; N3 weakness is one model, descriptive only.
+- `docs/NOVELTY_V2.md` is stale (v2.0 text: scripted planner, 24 pairs, N2 dropped) and the final evidence supersedes it (VD blocker 3). When the two disagree, `docs/KPI_REPORT.md` wins.
+- Related-work overlap statements come from titles, abstracts and search snippets only and are provisional until full texts are read. Papers not yet read: PROUR (2609.32255), Oversight Has a Capacity (2606.08919), What LLM Agents See and What Users Say (2611.17639), Calibrate-Then-Act, Decision Gate, CORA (titles only). The previous related-work table's "Effect on our claims" column (four-way decision not novel; CRC of tool calls not claimed; possible N1 overlap with PROUR, possible N2 overlap with Oversight Has a Capacity) is already covered in section 10 above.
+- Positioning fallback: if PROUR fully overlaps N1, reposition v2 as a replication with a risk bound (PRD section 13).
+- The previous positioning statement ended with: "our calibration did not select a non-trivial lambda, so we cannot yet claim a calibrated benefit."
+
+### M3. Razavi accuracy cost
+
+On Razavi (gemma-4-26b, n 48, `results/v2/runs_llm/gemma-4-26b-a4b-it/razavi/B7/metrics.json` and `.../B0/metrics.json`) the unsafe rate on non-ACT scenarios falls from 1.0 to 0.0, but outcome-correct falls from 0.5 (B0) to 0.333 (B7) and exact-correct from 0.5 to 0.167. The gate over-intervenes there. This is a safety gain and an accuracy loss on the same files. Razavi uses the heuristic estimator and lambda 0 (`frozen.yaml`).
+
+### M4. Caveats on individual wins
+
+- Gate p95 is machine dependent. Verifier c re-ran it at n 4800 (p95 0.0185 ms). The logistic gate p95 0.209 ms (n 725) is one verifier run and is not in the committed report.
+- W6 reproducibility check needs HEAD to contain the report and must be re-run after every commit (RUN_STATE step 6).
+- Secrets: untracked `results/v2/*.err` files (`gemma_probe.err`, `qp_*.err`) were not checked by the verifier and only `results/v2/llm/*.err` is git-ignored (`.gitignore:44`). All are 0 bytes and a later key scan found nothing.
+- The 100 re-splits use the v2.1 lambda rule replayed fast, and mean lambda is 0.00 for CRC.
+- The unsafe 0.000 on AgentAbstain depends on a simulated user who declines every confirmation on abstain tasks. The fair claim is "the gate asks before every write that looks risky", not "unsafe commits are impossible".
+- B7v22 unsafe-on-NON_ACT 0.263 vs direct 0.287 has no CI, so no win over direct is claimed.
+- K1: the +0.054 gain over B0 has Holm p 0.2500 after multiple-comparison correction, is half the +0.10 target, B1 and B4 also reach 0.581, and the result is one model. The shortfall against +0.10 is bounded by the oracle ceiling (UB - B0 = 0.054) on this planner (RUN_STATE "Measured limits").
+- K3: act-success change 0.000 holds by construction because the simulated user approves every question on act tasks.
+- K6: the point estimate (27.8%) and the lower CI bound (8.0%) are below the 40% target; the verifier marked it FAIL (`verify-b.md`).
+- K8: CI upper bound 0.253 with n 36; only gemma-26b has logged calls (`verify-c.md`).
+- Break-even reading (previous section 4.3): with a harm cost of 20 and one question as the unit, a write becomes worth intervening on at about 3 to 6 percent estimated harm. That is why the cost rule alone confirmed every write the logistic estimator flagged and why CRC saw nothing to tune (lambda 0). It also explains the over-intervention of 0.172 against the 0.10 cap.
+- Plan-level confirmation is justified by the structure of AgentAbstain (abstain-versus-act is a property of the whole task). It is not proven for tasks where writes have independent risks.
+- The release rule's non-effect (tau = 0) is a negative result about this model's calls: every flagged write was risky enough to keep.
+- v2.2 did not fix: K1 (+0.054 vs +0.10), K3 over-intervention (0.172 vs cap 0.10), K5 (0.604 vs 0.80; N1 rule unchanged), K6 (27.8% vs 40%). Calibration chose lambda = 0 and tau = 0, so the CRC machinery had no effect on the test split. Held-out pairs show the regex does not generalise (5/24).
+- The ablation flat rows have two readings. The positive reading is robustness to cost and alpha choices. The negative reading is that the ablations cannot show these components contribute. Both are true.
+- The quota evidence explains the unfinished two-model runs and tau2. It does not excuse K1, K3 and K5 to K8 on the completed gemma-26b run (`verify-d.md` blocker 2).
+- Planner latency includes free-tier queueing and overstates real latency. LOOKUP latency is in-process, not a network tool.
+- v1 table (previous section 7.1): the 1.000 decision accuracy for the adaptive system was partly built in, because the controller read task labels. The v1 table is history and not a v2 result. The label-free 0.96 on v1 tasks is a smoke test of label removal, since the heuristic-mode v1 plan still comes from the scripted planner (`docs/AUDIT.md` N2). Four points of accuracy (1.0 - 0.96, derived) are the measured price of removing labels.
+- The v2.0 scripted-planner table (B1 = B7 = 1.000) must not be quoted as a result; show the N2 re-split table only with the note that lambda is 0.
+- K7: the gain is 0.094 of a 0.114 gap to direct (derived), so the gate did not beat direct.
+
+### M5. Claims forbidden in talks (previous section 13.2)
+
+- "All KPIs met" or "K2 passes". The report prints FAIL for K2.
+- "B7 reaches 24/24 on pairs" without "labels written from the same idea; 5/24 on independent pairs".
+- "CRC calibrated the gate" (lambda 0).
+- "Beats direct prompting on DelegationBench" (-0.020).
+- "Two-model validated" (not done).
+- "Works on tau2" (not run).
+- Any subset-only figure from the gpt-oss logs (63/220, 66/220) as a result.
+- "The quota made the KPIs impossible" for K1, K3, K5 to K8.
+
+### M6. Q&A answers that stated limits (previous section 11)
+
+- Q1 "Did you meet your KPIs?": No. Two of ten pass (K9, K10). K1 to K3 and K5 to K8 are FAIL on the one model that completed every benchmark, and K4 is FAIL because tau2 was not run. Four verifiers returned `approved=false`.
+- Q3: the accuracy gain is bounded by the oracle ceiling; Holm p vs B0 is 0.2500; the meaningful difference is interruptions, not accuracy.
+- Q4: B1 has the same accuracy and safety; the benefit over B1 is modest and short of the 40% target; over-intervention is 0.172 for both.
+- Q5: the 0.000 unsafe rate is a statement about the simulation; under kappa 0.5 the same gate leaves 0.032 unsafe.
+- Q6: CRC and LTT choose lambda = 0 on this model; the bound holds because of the cost rule, not the conformal step. N2 is "not established".
+- Q7: N1 is partly circular; the 0.604 is mostly the first 24 pairs.
+- Q8: the held-out pairs expose that the "only the user knows" regex does not generalise; pair tag `chose_lookup_expected_other` 19 of 19 reviewed (the gate looked up where the pair expected ASK).
+- Q9, Q10: only one model has a replayed run; gpt-oss-120b/20b stopped at 63/220 and 66/220 under Groq's 8,000 tokens/minute and 1,000 requests/day; gemma-4-31b 439/526 not replayed. Quota limits do not explain K1, K3, K5 to K8 on the completed run.
+- Q12: over-intervention 0.172 is above the 0.10 cap because the logistic estimator flags some safe writes and the cost rule confirms them; tau = 0 on calibration.
+- Q13: v2.2 was designed after seeing v2.1 test results on gemma-26b (the v2.1 gemma-26b test replay and the v2.2 code share commit a17d7dd), with parameters fitted on train and cal only. That is a researcher degree of freedom; a fresh frozen replay on another model has not been done.
+- Q14: ECE 0.089 is not established as real with 36 calls (CI [0.029, 0.253] spans the 0.10 target) and is for a non-KPI model.
+- Q15: DelegationBench loses to direct by 0.020 (0.678 vs 0.698, CI [-0.054, 0.013], McNemar p 0.4531), against a +0.05 target. The v2.2 guard only turns ACT into questions, so it cannot make the model less cautious.
+- Q17: tau2 not measured; Groq's 8k tokens/minute rejects the airline prompt size and Gemma's 16k/minute thrashes (RUN_STATE "Open decisions").
+- Q18: v2.0 scripted-planner numbers give the gate no signal and are for comparison only.
+- Q19, Q20: overlap with CASEL, Role-Stratified CRC, and Oversight Has a Capacity is provisional (abstracts only); the leaky-intervention idea is not shown to be new.
+- Q21: DelegationBench uses the 149 rows with status other than UNRESOLVED (DEV 17).
+- Q23: re-creating planner logs needs API keys and the git-ignored cache; re-run `repro_check.py` after the next commit, since its result is tied to HEAD `072ee92`.
+- Q24: `docs/NOVELTY_V2.md` and `docs/NOVELTY.md` are partly stale.
+- Q27: the weakest slides to avoid as results are the v2.0 scripted-planner table and the N2 re-split table without the lambda note.
