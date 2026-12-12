@@ -1,0 +1,2 @@
+router: groq/openai/gpt-oss-20b unavailable ("RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organizati"); next route
+router: groq/openai/gpt-oss-20b unavailable ("RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organizati"); next route

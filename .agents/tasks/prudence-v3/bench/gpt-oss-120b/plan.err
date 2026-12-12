@@ -1,0 +1,53 @@
+router: groq/openai/gpt-oss-120b unavailable ("RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organizat"); next route
+router: groq/openai/gpt-oss-120b unavailable ("RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organizat"); next route
+router: groq/openai/gpt-oss-120b unavailable ("RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organizat"); next route
+Traceback (most recent call last):
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\llm_agent.py", line 335, in one
+    r = fn(llm, it)
+        ^^^^^^^^^^^
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\llm_agent.py", line 168, in aa_task
+    o2, raw2, l2 = llm.ask(sysm, STEP2.format(tools=tt, instr=task["instruction"], results=res_txt[:cap]))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\llm_agent.py", line 92, in ask
+    raw = self.cache.complete_json(system, user)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\src\raa\v2\llm_cache.py", line 41, in complete_json
+    resp = self.inner.complete_json(system, user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\llm_agent.py", line 72, in complete_json
+    r = self.inner.complete_json(system, user)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\src\raa\v2\router.py", line 134, in complete_json
+    raise DayCap(f"{self.model}: every route is exhausted")
+raa.v2.router.DayCap: openai/gpt-oss-120b: every route is exhausted
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\v3_bench.py", line 48, in <module>
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\v3_bench.py", line 44, in do_plan
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\llm_agent.py", line 356, in run
+    list(ex.map(one, todo))
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\awatansh\Documents\Dev\Agentic_Research\agreas\experiments\v2\llm_agent.py", line 344, in one
+    (OUT / f"quota_stop_{model}.json").write_text(json.dumps(
+  File "C:\Python312\Lib\pathlib.py", line 1047, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\awatansh\\Documents\\Dev\\Agentic_Research\\agreas\\.agents\\tasks\\prudence-v3\\bench\\gpt-oss-120b\\llm\\quota_stop_openai\\gpt-oss-120b.json'

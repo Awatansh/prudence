@@ -302,6 +302,10 @@ def run(bench, model, workers=3, limit=0):
     llm = None if bench == "aa_exec" else Paced(model, temperature=1.0 if bench == "aa_samples" else 0.2)
     its, fn, rk = items(bench)
     its = its[:limit] if limit else its
+    if os.environ.get("V3_SUBSET"):  # pre-declared sample (.agents/tasks/prudence-v3/subsets.json): keep only its pair ids / row ids
+        sub = json.loads(Path(os.environ["V3_SUBSET"]).read_text(encoding="utf-8"))
+        keep = set(sub["sampled_full_benchmark"]["agentabstain"]["pair_ids"] if bench == "agentabstain" else sub["delegationbench_quick_check"]["row_ids"])
+        its = [it for it in its if (it["pair_id"] if bench == "agentabstain" else it["scenario_id"]) in keep]
     out = OUT / bench / f"{model}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {}

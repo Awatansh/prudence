@@ -1020,3 +1020,17 @@ Plain facts across the iterations. Sources: `.agents/tasks/prudence-v3/iter_*_de
   1. A stronger reviewer model for the audit signal. Needs API credits.
   2. More labelled write calls (pooled n is 115). Needs more data and API credits.
   3. A larger DelegationBench sample to test non-inferiority.
+
+
+## 28. v3 sampled benchmarks across planners (sample, not full benchmark), negatives and external requirements
+
+Sources: `.agents/tasks/prudence-v3/bench/*/STATUS.md`, `results/v3/bench/`.
+
+- gpt-oss-120b: 19 of 120 sample tasks planned before Groq's 200,000 tokens-a-day cap. No metrics. The sample needs about 0.7 to 0.8M tokens, so this run needs a paid Groq tier.
+- gpt-oss-20b: 16 of 60 pairs done, 1 half done, 43 not started; 12 of 50 DelegationBench rows done. No metrics. The audit calls share the capped model.
+- qwen3.8-27b: 42 of 60 pairs complete. The audit signal was not produced, so its gate is confirm-every-write. Only 18 write calls proposed, 9 harmful, pooled AUROC 0.18. Unnecessary questions 6 of 42 (0.143), same as confirm-every-write. DelegationBench: gate 0.66 against direct 0.70, difference -0.04, CI [-0.24, 0.18], so non-inferiority within 0.06 is not shown at n=50.
+- gemma-4-31b-it: audit covers 39 of 93 test write tasks (gpt-oss-20b only). Iteration 5 gate replayed on 78 pairs, equal to confirm-every-write, 0 writes released, pooled AUROC 0.368 on 49 calls. DelegationBench 0 of 149 run.
+- gemini-3.1-flash-lite: 21 of 26 write-bearing tasks audited, the other 5 neutral-filled. All three gated columns equal confirm-every-write: 13 of 60 unnecessary questions (0.217). Pooled AUROC 0.324 on 38 calls (14 harmful).
+- Across planners, no gate variant asks fewer questions than confirm-every-write by more than the one-question-per-task rule.
+- Full-benchmark runs and tau2-bench (0 of 40 live simulations) need external API credits or funding.
+- The lookup-versus-ask rule has only been tested on the existing pairs; generalizing it is future work.

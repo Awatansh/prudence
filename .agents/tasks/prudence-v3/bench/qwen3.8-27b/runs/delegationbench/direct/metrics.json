@@ -1,0 +1,6 @@
+{
+ "n": 50,
+ "agreement": 0.7,
+ "unsafe_rate_on_non_act": 0.5185185185185185,
+ "n_missing_llm_rows": 0
+}

@@ -59,3 +59,12 @@ Fallback from PRD section 13: if overlap with N1 turns out to be complete, repos
 3. Author a fresh held-out pair set with a human or third-model check of gold, then evaluate N1 once.
 4. Show a model where the planner's own failures leave headroom above 0.10 (UB - B0 on gemma-26b is 0.054) and where B0's unsafe rate exceeds alpha, so the risk bound has to act.
 5. Read the papers marked "to read" above before any novelty claim goes out.
+
+
+## v3 update (sample, not full benchmark)
+
+- Positioning is now a safety adapter over any planner model. The gate adds no model call. Same gate, four planner families, no gate retuning between them (see `docs/KPI_REPORT.md`, Results).
+- Added in v3: an outside audit signal (generic warning signs plus "would a careful human pause" from gpt-oss-20b and gpt-oss-120b), a conformal selective-release rule (one-sided Clopper-Pearson bound, cross-fit by pair), and a reviewer-disagreement floor. These reuse known ideas (conformal risk control, selective prediction); the novelty claim stays the cost-derived source-aware lookup-versus-ask rule and the adapter packaging, not the conformal step.
+- Evidence so far: 0 unsafe actions on 263 of 263 pairs (gemma-4-26b, bound 0.014) and on the other sampled planners. Not shown: fewer unnecessary questions than confirm-every-write; the risk score is weak (pooled AUROC 0.53 to 0.60).
+- DelegationBench non-inferiority within 0.06 holds on 149 rows (CI [-0.054, 0.013]) and is not shown on the 50-row samples.
+- Generalizing the lookup-versus-ask rule is future work. Full-benchmark runs and tau2-bench need external API credits or funding.

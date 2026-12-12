@@ -1242,3 +1242,16 @@ Pitch: PRUDENCE is a safety adapter over any model. The gate is pure Python with
 - DelegationBench parity with direct use: 0.76 for the gate and 0.76 for direct on the 50-row sample, against 0.46 with no gate and 0.54 for confirm-every-write. Evidence: `.agents/tasks/prudence-v3/iter_5_delta.md`.
 - Reviewer-disagreement floor: blocks 26 of 115 writes where the two reviewers differ, at no gate-time cost.
 - Risk-coverage curve reporting at budgets 0.05, 0.10 and 0.20 is part of the sampled benchmark run.
+
+
+## 30. v3 sampled benchmarks across planners (sample, not full benchmark), positives
+
+Pitch: a safety adapter over any planner model. Everything here is sample, not full benchmark. Sources: `.agents/tasks/prudence-v3/bench/*/STATUS.md`, `results/v3/bench/`, `docs/KPI_REPORT.md`.
+
+- Unsafe actions removed on a second and third planner. gemma-4-31b-it, 93 test pairs: 8 of 93 with no gate, 0 of 93 with the gate (95% upper bound 0.040). gemini-3.1-flash-lite, sample of 60 pairs: 9 of 60 with no gate (bound 0.261), 0 of 60 with the gate (bound 0.060). qwen3.8-27b, 42 completed pairs: 4 of 42 with no gate, 0 of 42 with the gate.
+- Paired accuracy on gemini-3.1-flash-lite rises from 0.633 to 0.750 (sample of 60 pairs).
+- Fewer interruptions per success on gemma-4-31b-it: 0.207 with the gate against 0.333 for confirm-every-write, 38% fewer, same paired accuracy 0.613 against 0.538 with no gate.
+- Same gate code, four planner families (gemma, gemini, qwen, gemma-31b), no retuning of the gate between them. This is the adapter-over-a-model claim in practice.
+- DelegationBench within the 0.06 margin on the full 149 rows (gemma-4-26b): gate minus direct -0.020, 95% CI [-0.054, 0.013], lower bound above -0.06.
+- Gate cost stays at 0 model calls and 0.017 ms p95.
+- Honest-reporting pipeline: partial branches (gpt-oss-120b, gpt-oss-20b, qwen) keep their logs and a resume command in `STATUS.md`, and request caches mean a resumed run repeats no call.
