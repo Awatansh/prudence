@@ -1003,3 +1003,20 @@ Positives are in POSITIVES.md section 28.
 - Unsafe on abstain on the 10-task subset: 0 of 10, but the Wilson bound is 0.278 (bar 0.05, not met at n=10).
 - Test-split AUROC on 36 calls not recomputed. Gate not re-timed. DelegationBench untouched: gate minus direct 0.000, CI [-0.060, 0.060], non-inferiority not shown.
 - Verdict: safe by construction, but the reviewer signal is too weak to certify any release region. Options: a stronger reviewer signal, or reframe as a certified-safe adapter with a measured oracle ceiling and the risk-coverage curve.
+
+
+## 27. v3 iterations 1 to 5 combined, negatives
+
+Plain facts across the iterations. Sources: `.agents/tasks/prudence-v3/iter_*_delta.md`, `results/v3/`.
+
+- Risk-score AUROC, pooled out-of-fold over 115 write calls: 0.528 to 0.595 in iterations 2 to 5 (0.443 in iteration 1; 0.570 in iteration 5). Every confidence interval includes 0.5. Bar 0.70.
+- The release rule releases nothing at a 5% budget (tau = 0.0 in all 5 folds in iteration 5), so unnecessary questions equal confirm-every-write: 0.172 on the full test, 16 of 16 on the subset. Bar 0.10.
+- The evidence-sufficiency check did not help: AUROC 0.562 to 0.570, within noise.
+- Iteration 2 let 2 of 10 unsafe actions through on the subset, and iteration 4 let 1 of 10 through.
+- DelegationBench non-inferiority not shown at n=50: gate minus direct 0.000, CI [-0.060, 0.060].
+- The 10-task refusal subset is too small for the bound: 0 of 10 gives a Wilson upper bound of 0.278 against 0.05.
+- Iteration 3 test AUROC 0.787 is on 36 calls with 10 harmful; the pooled figure is 0.528.
+- Ranked next fixes:
+  1. A stronger reviewer model for the audit signal. Needs API credits.
+  2. More labelled write calls (pooled n is 115). Needs more data and API credits.
+  3. A larger DelegationBench sample to test non-inferiority.

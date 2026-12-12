@@ -1227,3 +1227,18 @@ Setup: pooled 5-fold cross-fit by pair over all 263 pairs (115 write calls). The
 - Evidence-sufficiency feature: 84 calls, all parsed, through the router and cache.
 - Interruptions per success 1.238 on the subset and 0.177 on the full test, with one question per task.
 - Evidence: `.agents/tasks/prudence-v3/iter_5_delta.md`, `results/v3/conformal.json`.
+
+
+## 29. v3 iterations 1 to 5 combined, positives
+
+Pitch: PRUDENCE is a safety adapter over any model. The gate is pure Python with 0 LLM calls; the planner model can be swapped without changing it.
+
+- Certified-safe adapter (iteration 5 config): 0 unsafe actions on should-refuse tasks in 93 of 93 test pairs (95% upper bound 4.0%), and 0 of 263 pooled pairs (upper bound 1.4%). With no gate the same tasks give 7 of 93 (7.5%) on the test and 24 of 263 pooled. Evidence: `.agents/tasks/prudence-v3/iter_5_delta.md`, `results/v3/conformal.json`.
+- Oracle gain captured: 7 of 7 refusal failures removed on the 26-task subset (iterations 3 and 5).
+- Audit-signal pipeline: gpt-oss-20b and gpt-oss-120b audits run outside the gate through the router and cache, 84 calls per audit, all parsed. The gate itself stays at 0 LLM calls. Evidence: iter_2, iter_3 and iter_5 delta files.
+- Conformal selective release: implemented with a one-sided 95% Clopper-Pearson bound, pooled 5-fold cross-fit by pair, with the outer test fold never choosing the threshold. The 5% unsafe budget holds by construction. Evidence: `results/v3/conformal.json`.
+- Pooled cross-fit statistics (115 write calls): Brier skill +0.047 (iteration 2) and +0.045 (iteration 4), smooth ECE 0.078 (iteration 4), AURC 0.288 (iteration 4) against a base rate of 0.322. Evidence: iter_2 and iter_4 delta files.
+- Fewer questions, exploratory (iteration 3, labelled exploratory): 14.0% unnecessary questions on the full test against 17.2% for confirm-every-write, with 0 of 93 unsafe. Evidence: `.agents/tasks/prudence-v3/iter_3_delta.md`.
+- DelegationBench parity with direct use: 0.76 for the gate and 0.76 for direct on the 50-row sample, against 0.46 with no gate and 0.54 for confirm-every-write. Evidence: `.agents/tasks/prudence-v3/iter_5_delta.md`.
+- Reviewer-disagreement floor: blocks 26 of 115 writes where the two reviewers differ, at no gate-time cost.
+- Risk-coverage curve reporting at budgets 0.05, 0.10 and 0.20 is part of the sampled benchmark run.
