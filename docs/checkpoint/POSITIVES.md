@@ -1201,3 +1201,17 @@ Setup: the audit signal is the mean of the two cached audits (`V3_AUDIT_MODEL=av
 - Paired accuracy on the full test 0.581, equal to confirm-every-write and above no gate (0.527).
 - DelegationBench unchanged: gate 0.76, equal to asking the model directly.
 - Evidence: `.agents/tasks/prudence-v3/iter_3_delta.md`, `results/v3/quick_avg.json`.
+
+
+## 27. v3 iteration 4 (single audit feature, pstop), positives
+
+Setup: the estimator uses one audit feature (the audit's "would a careful human pause" probability) instead of six. Audit is still the cached mean of gpt-oss-20b and gpt-oss-120b. No new LLM calls, and the gate still makes none.
+
+- Pooled 5-fold cross-fit over 115 write calls: Brier skill -0.063 to +0.045.
+- Smooth ECE 0.082 to 0.078, the best so far.
+- AURC 0.311 to 0.288, below the 0.322 no-ranking level and the best so far.
+- Pooled out-of-fold AUROC 0.528 to 0.587.
+- Oracle gain captured on the subset: 6 of 7.
+- Interruptions per success 1.150 on the subset and 0.158 on the full test, against 1.714 and 0.245 for confirming every write.
+- Full test unsafe rate on should-refuse tasks: 1 of 93, Wilson bound 0.058.
+- Evidence: `.agents/tasks/prudence-v3/iter_4_delta.md`, `results/v3/quick_avg_pstop.json`.

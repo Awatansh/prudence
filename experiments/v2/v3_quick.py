@@ -19,6 +19,7 @@ from raa.v2 import features as F  # noqa: E402
 
 import os  # noqa: E402
 MODEL, AUDIT_MODEL = "gemma-4-26b-a4b-it", os.environ.get("V3_AUDIT_MODEL", "openai/gpt-oss-20b")
+NAMES3 = F.NAMES22 + (("a_p_stop",) if os.environ.get("V3_FEATS") == "pstop" else F.AUDIT_NAMES)  # iter 4: one audit summary feature instead of six
 SFX = "" if AUDIT_MODEL == "openai/gpt-oss-20b" else "_avg" if AUDIT_MODEL == "avg" else "_" + AUDIT_MODEL.split("/")[-1]  # keep iteration-1 file names for gpt-oss-20b
 OUT = X.ROOT / "results" / "v3"
 SUBS = json.loads((X.ROOT / ".agents" / "tasks" / "prudence-v3" / "subsets.json").read_text(encoding="utf-8"))
@@ -184,7 +185,7 @@ def frozen_check(by, data, sp):
     import frozen_runs as R
     keys = {(t["pair_id"], t["task_type"]) for t in SUBS["agentabstain_quick_check"]["write_bearing_test_tasks"]["tasks"]}
     cal, res = X.load_cal(), {}
-    for name, system, names in (("B0", "B0", None), ("B1", "B1", None), ("UB", "UB", None), ("v22", "B7v22", F.NAMES22), ("v3", "B7v22", F.NAMES3)):
+    for name, system, names in (("B0", "B0", None), ("B1", "B1", None), ("UB", "UB", None), ("v22", "B7v22", F.NAMES22), ("v3", "B7v22", NAMES3)):
         old = F.NAMES22
         if names:
             F.NAMES22 = names  # aa_variant reads F.NAMES22 for B7v22
@@ -229,10 +230,10 @@ def do_eval():
     data = X.build(by, sorted(by))
     sp = X.split_pairs(by, X.CFG["splits"]["agentabstain"]["seed"])
     res = {"frozen": frozen_check(by, data, sp)}
-    res["crossfit_263"] = {n: crossfit_report(pooled_crossfit(data, sorted(data), nm)) for n, nm in (("v22", F.NAMES22), ("v3", F.NAMES3))}
+    res["crossfit_263"] = {n: crossfit_report(pooled_crossfit(data, sorted(data), nm)) for n, nm in (("v22", F.NAMES22), ("v3", NAMES3))}
     res["delegationbench_50"] = delegation_subset()
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"quick{SFX}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (OUT / f"quick{SFX}{"_pstop" if os.environ.get("V3_FEATS") == "pstop" else ""}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))
 
 

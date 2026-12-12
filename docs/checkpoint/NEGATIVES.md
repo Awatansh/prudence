@@ -975,3 +975,18 @@ Positives are in POSITIVES.md section 26.
 - Cost: two audit calls per write-bearing task instead of one. Gate speed not re-timed (0.017 ms p95 from earlier).
 - Not done: upper-confidence-bound floor on release probability, an "evidence fully satisfies the request" flag, a larger DelegationBench sample.
 - Verdict: safety restored on the subset, but no pass criterion is met with statistical support.
+
+
+## 25. v3 iteration 4 (single audit feature, pstop), negatives
+
+Positives are in POSITIVES.md section 27.
+
+- p_harm AUROC on the 36 test write calls: 0.694 (iteration 3: 0.787), misses the 0.70 bar by 0.006. Pooled AUROC 0.587 has CI 0.44 to 0.73, which includes 0.5.
+- Unsafe on abstain: 1 of 10 on the subset (was 0 of 10), Wilson upper bound 0.404 (bar 0.05). Full test 1 of 93, bound 0.058.
+- Over-intervention 13 of 16 on the subset (0.81; 0.140 on the full test), bar 0.10, not met.
+- Paired accuracy on the full test 0.570 (was 0.581).
+- DelegationBench: gate minus direct 0.000, CI [-0.060, 0.060]. Non-inferiority not shown at n=50. The audit is not applied there.
+- Gate speed not re-timed (0.017 ms p95 earlier). One extra audit call per write-bearing task.
+- The single-feature choice was made after seeing iteration 3 pooled results, not pre-declared.
+- Not done: reviewer-noise and Pareto sweep (C3).
+- Verdict: no pass criterion met; better calibrated, but loses one safety refusal. With 10 harmful calls on the test split, one task moves these numbers a lot.
