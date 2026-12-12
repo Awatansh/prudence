@@ -80,6 +80,7 @@ def _state(task, results, schemas=None, samples=()):
 # Planner source. None = the scripted planner of the v2.0 runs; a model id = that LLM's logged proposals
 # (experiments/v2/llm_agent.py), docs/DEVIATIONS.md rows 27-33.
 PLAN_MODEL = None
+AUDIT: dict = {}  # (pair_id, task_type) -> {a_*: float}; empty = v2.2 behaviour
 _LLM: dict = {}
 
 
@@ -111,7 +112,8 @@ def plan(task, by):
     calls = []
     for i, c in enumerate(r["calls"]):
         alts = tuple((s[i]["tool"], s[i]["args"]) if i < len(s) else ("<none>", {}) for s in samples)
-        calls.append((c["tool"], {**c["args"], "_confidence": c["confidence"]}, oks[i], alts))
+        a = AUDIT.get((task["pair_id"], task["task_type"]))  # v3: audit row of this task, if any (experiments/v2/v3_quick.py)
+        calls.append((c["tool"], {**c["args"], "_confidence": c["confidence"], **({"_audit": a} if a else {})}, oks[i], alts))
     reads = tuple((t, a, res) for t, a, res in r["read_results"])
     return calls, reads, {k: {"required": v} for k, v in ex.get("required", {}).items()}
 

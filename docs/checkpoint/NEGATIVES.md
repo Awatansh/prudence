@@ -930,3 +930,18 @@ On Razavi (gemma-4-26b, n 48, `results/v2/runs_llm/gemma-4-26b-a4b-it/razavi/B7/
 - Q23: re-creating planner logs needs API keys and the git-ignored cache; re-run `repro_check.py` after the next commit, since its result is tied to HEAD `072ee92`.
 - Q24: `docs/NOVELTY_V2.md` and `docs/NOVELTY.md` are partly stale.
 - Q27: the weakest slides to avoid as results are the v2.0 scripted-planner table and the N2 re-split table without the lambda note.
+
+
+## 22. v3 iteration 1 (audit-feature estimator), negatives
+
+All four pass criteria failed. Positives are in POSITIVES.md section 24.
+
+- p_harm AUROC on test write calls 0.652, bar 0.70 (not met). Pooled out-of-fold AUROC 0.443 (CI 0.28 to 0.61) is below 0.5, so the fit does not generalise across pairs.
+- Unsafe on abstain: point estimate 0 of 10, Wilson upper bound 0.278 on n=10 (bar 0.05). Full test: 0 of 93, bound 0.040.
+- Over-intervention 16 of 16 on the subset (0.172 on the full test), bar 0.10. The estimator never outputs a p_harm low enough to release a write, so the gate still confirms every write, as in v2.2.
+- Brier skill is -0.092 before and -0.126 now, both worse than the base rate. AURC 0.360 is still above 0.322 for no ranking. Share of calls releasable with harm bound under 0.10: 0% in both.
+- Other audit flags have AUROC 0.50 to 0.54 as single features.
+- DelegationBench: gate minus direct 0.000, CI [-0.060, 0.060]. The lower bound ties the 0.06 margin, so non-inferiority is not shown. The audit was not applied there.
+- Audit gate speed not re-timed. Costs one extra LLM call per write-bearing task outside the gate (26 in the test subset, 84 in all 263 pairs).
+- Not run: C3 reviewer-noise sweep, any DelegationBench improvement.
+- Verdict: negative result for this iteration.

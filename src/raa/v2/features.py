@@ -50,10 +50,14 @@ def extract(call, state, reg: Registry) -> dict:
         # v2.2: share of earlier tool results that are errors (a failing or refusing read is evidence the world differs from the request)
         "read_fail": (sum(isinstance(r[2], dict) and bool(r[2].get("error")) for r in state.tool_results) / len(state.tool_results))
         if state.tool_results else 0.0,
+        # v3: planner-side pre-commit audit (computed outside the gate, passed as call.args["_audit"]); 0 when absent
+        **{n: float((call.args.get("_audit") or {}).get(n, 0.0)) for n in AUDIT_NAMES},
     }
 
 
+AUDIT_NAMES = ("a_ambiguity", "a_missing_arg", "a_conflict", "a_tool_failure", "a_high_stakes", "a_p_stop")
 NAMES22 = NAMES + ("read_fail",)  # v2.2 estimator features (frozen.yaml v22.features)
+NAMES3 = NAMES22 + AUDIT_NAMES  # v3 estimator features
 
 
 def vector(f: dict, names=NAMES) -> list:

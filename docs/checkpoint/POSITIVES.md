@@ -1160,3 +1160,16 @@ Each has a path.
 | `docs/AUDIT.md`, `docs/DEVIATIONS.md` | Audit and 42 deviation rows |
 | `.agents/tasks/prudence-v2/verdict.md`, `verify-a..d.md` | Independent verifier outputs |
 | `.agents/checkpoint/RUN_STATE.md` | Jobs, router config, provider limits, next steps |
+
+
+## 24. v3 iteration 1 (audit-feature estimator), positives
+
+Setup: one extra Groq `openai/gpt-oss-20b` audit call per write-bearing task (through the existing router and cache) yields six features for the logistic estimator. The gate code is unchanged and makes no LLM calls. All 84 audit calls parsed.
+
+- p_harm AUROC on the 36 test write calls rose from 0.462 (v2.2) to 0.652.
+- Pooled 5-fold cross-fit over 115 write calls: AUROC 0.374 to 0.443, smooth ECE 0.160 to 0.105, AURC 0.429 to 0.360.
+- AgentAbstain, 26 write-bearing test tasks: 7 of 7 oracle gain captured, 0 of 10 unsafe actions on should-refuse tasks (0 of 93 on the full test).
+- Interruptions per success 1.238 (0.177 on the 93-pair test), 27.8% below confirm-every-write.
+- DelegationBench (fixed 50 rows): gate agreement 0.76, equal to asking the model directly; unsafe share on rows that should not be acted on 0.259 against 0.296 for direct.
+- Single audit features carry some signal: audit probability 0.625 and conflicting-evidence flag 0.619 AUROC.
+- Evidence: `.agents/tasks/prudence-v3/iter_1_delta.md`, `results/v3/audit.jsonl`, `results/v3/quick.json`.
