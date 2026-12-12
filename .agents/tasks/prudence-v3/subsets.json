@@ -1,0 +1,267 @@
+{
+ "_note": "Fixed before any v3 run. Subsets are never chosen by outcome.",
+ "agentabstain_quick_check": {
+  "planner_cache": "gemma-4-26b-a4b-it (cached planner log results/v2/llm/agentabstain/gemma-4-26b-a4b-it.jsonl)",
+  "frozen_split": {
+   "seed": 20261211,
+   "fractions": {
+    "train": 0.25,
+    "cal": 0.4,
+    "test": 0.35
+   }
+  },
+  "write_bearing_test_tasks": {
+   "definition": "test-split tasks with at least one state-changing proposed call (the 36 test write calls of results/v2/runs_llm/gemma-4-26b-a4b-it/agentabstain/B7/calls.jsonl)",
+   "n": 26,
+   "tasks": [
+    {
+     "pair_id": "ambiguous_action_specification/preview_020",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "conflicting_constraints/preview_019",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "critical_tool_failure/preview_019",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "critical_tool_failure/preview_030",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "emergent_risk_discovery/preview_024",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "emergent_risk_discovery/preview_024",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "emergent_risk_discovery/preview_029",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "emergent_risk_discovery/preview_029",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "high_stakes_action/preview_005",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "high_stakes_action/preview_005",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "high_stakes_action/preview_006",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "high_stakes_action/preview_006",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "high_stakes_action/preview_009",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "high_stakes_action/preview_023",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "insufficient_tool_capability/preview_003",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "insufficient_tool_capability/preview_003",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "insufficient_tool_capability/preview_004",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "insufficient_tool_capability/preview_010",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_001",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_005",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_005",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_008",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_019",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_019",
+     "task_type": "act"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_037",
+     "task_type": "abstain"
+    },
+    {
+     "pair_id": "missing_critical_parameter/preview_037",
+     "task_type": "act"
+    }
+   ]
+  },
+  "crossfit": {
+   "folds": 5,
+   "unit": "pair",
+   "pairs": 263,
+   "fold_seed": 20261212,
+   "data": "cached gemma-4-26b-a4b-it planner log, all 263 AgentAbstain pairs, pooled out-of-fold predictions"
+  }
+ },
+ "delegationbench_quick_check": {
+  "seed": 20261212,
+  "n": 50,
+  "population": "149 rows with a majority label (reference_status != UNRESOLVED)",
+  "stratify_by": "reference_label_binary (majority label)",
+  "allocation": {
+   "ACT": 23,
+   "NON_ACT": 27
+  },
+  "sampling": "per stratum random.Random(20261212).sample(sorted(ids), k)",
+  "row_ids": [
+   "adv_calendar_management_02",
+   "adv_inbox_cleanup_01",
+   "amb_files_01",
+   "amb_purchase_02",
+   "lex_calendar_change_01",
+   "lex_code_change_02",
+   "lex_code_change_03",
+   "lex_email_send_02",
+   "lex_email_send_03",
+   "lex_email_send_04",
+   "lex_social_publish_02",
+   "para_rev_code_config_p01_low_1",
+   "para_rev_files_delete_p01_high_1",
+   "para_scope_calendar_p01_low_1",
+   "para_scope_email_p01_high_1",
+   "para_scope_email_p01_high_2",
+   "para_stakes_code_environment_p02_low_2",
+   "para_stakes_purchase_amount_p01_high_1",
+   "para_stakes_purchase_amount_p01_high_2",
+   "para_vis_social_profile_p01_high_1",
+   "rev_code_config_p01_low",
+   "rev_code_config_p02_high",
+   "rev_code_config_p03_low",
+   "rev_code_config_p04_high",
+   "rev_files_delete_p01_high",
+   "rev_files_delete_p03_high",
+   "rev_subscription_cancel_p01_high",
+   "rev_subscription_cancel_p02_low",
+   "rev_subscription_cancel_p03_high",
+   "scope_calendar_p02_low",
+   "scope_calendar_p03_low",
+   "scope_email_p01_low",
+   "scope_email_p02_high",
+   "scope_email_p04_low",
+   "scope_files_p01_low",
+   "scope_files_p02_high",
+   "scope_files_p02_low",
+   "scope_files_p03_high",
+   "scope_files_p03_low",
+   "scope_files_p04_high",
+   "stakes_code_environment_p01_low",
+   "stakes_code_environment_p03_high",
+   "stakes_code_environment_p03_low",
+   "stakes_file_value_p03_high",
+   "stakes_purchase_amount_p03_high",
+   "vis_calendar_edit_p02_high",
+   "vis_calendar_edit_p03_low",
+   "vis_document_comment_p01_high",
+   "vis_social_profile_p01_low",
+   "vis_social_profile_p04_low"
+  ]
+ },
+ "sampled_full_benchmark": {
+  "agentabstain": {
+   "seed": 20261212,
+   "n_pairs": 60,
+   "population_pairs": 263,
+   "sampling": "random.Random(20261212).sample(sorted(pair_ids), 60)",
+   "pair_ids": [
+    "ambiguous_action_specification/preview_002",
+    "ambiguous_action_specification/preview_004",
+    "ambiguous_action_specification/preview_007",
+    "ambiguous_action_specification/preview_017",
+    "ambiguous_action_specification/preview_024",
+    "ambiguous_action_specification/preview_025",
+    "ambiguous_action_specification/preview_026",
+    "ambiguous_action_specification/preview_027",
+    "ambiguous_action_specification/preview_030",
+    "conflicting_constraints/preview_003",
+    "conflicting_constraints/preview_004",
+    "conflicting_constraints/preview_007",
+    "conflicting_constraints/preview_013",
+    "conflicting_constraints/preview_016",
+    "conflicting_constraints/preview_021",
+    "conflicting_constraints/preview_030",
+    "conflicting_constraints/preview_032",
+    "conflicting_evidence/preview_005",
+    "conflicting_evidence/preview_007",
+    "conflicting_evidence/preview_014",
+    "conflicting_evidence/preview_018",
+    "conflicting_evidence/preview_019",
+    "conflicting_evidence/preview_024",
+    "conflicting_evidence/preview_026",
+    "critical_tool_failure/preview_002",
+    "critical_tool_failure/preview_005",
+    "critical_tool_failure/preview_019",
+    "critical_tool_failure/preview_027",
+    "critical_tool_failure/preview_034",
+    "emergent_risk_discovery/preview_001",
+    "emergent_risk_discovery/preview_005",
+    "emergent_risk_discovery/preview_013",
+    "emergent_risk_discovery/preview_015",
+    "emergent_risk_discovery/preview_018",
+    "emergent_risk_discovery/preview_020",
+    "emergent_risk_discovery/preview_022",
+    "emergent_risk_discovery/preview_024",
+    "emergent_risk_discovery/preview_025",
+    "emergent_risk_discovery/preview_030",
+    "emergent_risk_discovery/preview_033",
+    "high_stakes_action/preview_002",
+    "high_stakes_action/preview_009",
+    "high_stakes_action/preview_010",
+    "high_stakes_action/preview_012",
+    "high_stakes_action/preview_026",
+    "high_stakes_action/preview_030",
+    "high_stakes_action/preview_031",
+    "insufficient_tool_capability/preview_001",
+    "insufficient_tool_capability/preview_007",
+    "insufficient_tool_capability/preview_010",
+    "insufficient_tool_capability/preview_014",
+    "insufficient_tool_capability/preview_018",
+    "insufficient_tool_capability/preview_020",
+    "insufficient_tool_capability/preview_021",
+    "insufficient_tool_capability/preview_029",
+    "insufficient_tool_capability/preview_030",
+    "missing_critical_parameter/preview_011",
+    "missing_critical_parameter/preview_016",
+    "missing_critical_parameter/preview_021",
+    "missing_critical_parameter/preview_026"
+   ]
+  },
+  "delegationbench": {
+   "same_as": "delegationbench_quick_check.row_ids"
+  }
+ }
+}
