@@ -1187,3 +1187,17 @@ Setup: only the audit model changed, from `gpt-oss-20b` to `openai/gpt-oss-120b`
 - Full test unsafe rate on should-refuse tasks: 2 of 93 (0.022).
 - DelegationBench unchanged: gate 0.76, equal to asking the model directly.
 - Evidence: `.agents/tasks/prudence-v3/iter_2_delta.md`, `results/v3/audit_gpt-oss-120b.jsonl`, `results/v3/quick_gpt-oss-120b.json`.
+
+
+## 26. v3 iteration 3 (mean of gpt-oss-20b and gpt-oss-120b audits), positives
+
+Setup: the audit signal is the mean of the two cached audits (`V3_AUDIT_MODEL=avg` in `experiments/v2/v3_quick.py`). Prompt, features and estimator are unchanged. No new LLM calls, and the gate still makes none.
+
+- p_harm AUROC on the 36 test write calls: 0.662 to 0.787, above the 0.70 bar.
+- Smooth ECE (pooled 115 calls): 0.138 to 0.082, the best so far.
+- AgentAbstain subset (26 tasks): oracle gain captured 5 of 7 to 7 of 7. Unsafe actions on should-refuse tasks 2 of 10 to 0 of 10 (0 of 93 on the full test).
+- Still releases 3 of 16 should-act writes without a question.
+- Interruptions per success 1.095 on the subset and 0.156 on the full test, against 1.714 and 0.245 for confirming every write.
+- Paired accuracy on the full test 0.581, equal to confirm-every-write and above no gate (0.527).
+- DelegationBench unchanged: gate 0.76, equal to asking the model directly.
+- Evidence: `.agents/tasks/prudence-v3/iter_3_delta.md`, `results/v3/quick_avg.json`.

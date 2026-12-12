@@ -19,7 +19,7 @@ from raa.v2 import features as F  # noqa: E402
 
 import os  # noqa: E402
 MODEL, AUDIT_MODEL = "gemma-4-26b-a4b-it", os.environ.get("V3_AUDIT_MODEL", "openai/gpt-oss-20b")
-SFX = "" if AUDIT_MODEL == "openai/gpt-oss-20b" else "_" + AUDIT_MODEL.split("/")[-1]  # keep iteration-1 file names for gpt-oss-20b
+SFX = "" if AUDIT_MODEL == "openai/gpt-oss-20b" else "_avg" if AUDIT_MODEL == "avg" else "_" + AUDIT_MODEL.split("/")[-1]  # keep iteration-1 file names for gpt-oss-20b
 OUT = X.ROOT / "results" / "v3"
 SUBS = json.loads((X.ROOT / ".agents" / "tasks" / "prudence-v3" / "subsets.json").read_text(encoding="utf-8"))
 
@@ -96,8 +96,11 @@ def do_audit():
     print(len(res), "audited;", sum(not r["parsed"] for r in res), "unparsed")
 
 
-def load_audit():
-    rs = [json.loads(l) for l in (OUT / f"audit{SFX}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+def load_audit(sfx=None):
+    if (SFX if sfx is None else sfx) == "_avg":  # V3_AUDIT_MODEL=avg: mean of the cached 20b and 120b audits, no new calls
+        a, b = load_audit(""), load_audit("_gpt-oss-120b")
+        return {k: {n: (a[k][n] + b[k][n]) / 2 for n in F.AUDIT_NAMES} for k in a}
+    rs = [json.loads(l) for l in (OUT / f"audit{SFX if sfx is None else sfx}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     return {(r["pair_id"], r["task_type"]): {n: r[n] for n in F.AUDIT_NAMES} for r in rs}
 
 

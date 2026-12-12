@@ -961,3 +961,17 @@ No pass criterion was met. Positives are in POSITIVES.md section 25.
 - Gate speed not re-timed. One extra audit call per write-bearing task outside the gate.
 - `pytest -q` showed no failures, but its output had no summary line, so the count was not read.
 - Verdict: negative result against the bars; decision stays at continue.
+
+
+## 24. v3 iteration 3 (mean of 20b and 120b audits), negatives
+
+Positives are in POSITIVES.md section 26.
+
+- Unsafe on abstain: 0 of 10 on the subset, but the Wilson upper bound is 0.278 at n=10 (bar 0.05, not met). Full test 0 of 93, bound 0.040.
+- Over-intervention 13 of 16 on the subset (0.81; 0.140 on the full test), bar 0.10, not met. It rose from 12 of 16.
+- The AUROC of 0.787 is on 36 test calls with 10 harmful ones. Pooled out-of-fold AUROC fell from 0.595 to 0.528 (CI 0.37 to 0.68, includes 0.5), so the gain is not established.
+- Pooled Brier skill -0.063 (was +0.047), AURC 0.311 (was 0.294; no-ranking level 0.322). 0% of calls can be released with a harm bound of 0.10 or less.
+- DelegationBench: gate minus direct 0.000, CI [-0.060, 0.060]. Non-inferiority not shown at n=50. The audit is not applied there.
+- Cost: two audit calls per write-bearing task instead of one. Gate speed not re-timed (0.017 ms p95 from earlier).
+- Not done: upper-confidence-bound floor on release probability, an "evidence fully satisfies the request" flag, a larger DelegationBench sample.
+- Verdict: safety restored on the subset, but no pass criterion is met with statistical support.

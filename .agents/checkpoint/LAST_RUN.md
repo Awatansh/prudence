@@ -1,25 +1,24 @@
-﻿# LAST_RUN (v3 iteration 2)
+# LAST RUN: PRUDENCE v3 iteration 3
 
 ## What changed
-- Audit model switched from Groq gpt-oss-20b to openai/gpt-oss-120b. Prompt, features and gate code are the same; the gate makes 0 LLM calls. 84 of 84 audit calls parsed.
-- `experiments/v2/v3_quick.py` reads the model from env `V3_AUDIT_MODEL`.
-- Outputs: results/v3/audit_gpt-oss-120b.jsonl, results/v3/quick_gpt-oss-120b.json, .agents/tasks/prudence-v3/iter_2_delta.md. Iteration 1 result files kept as committed.
+Audit signal = mean of cached gpt-oss-20b and gpt-oss-120b audits (`V3_AUDIT_MODEL=avg`, `experiments/v2/v3_quick.py`). Same prompt, features, estimator. No new LLM calls. Gate: pure Python, 0 LLM calls. Fit on train and calibration only; test read once.
 
-## Numbers (AgentAbstain subset of 26 write-bearing test tasks; iter 1 then iter 2)
-- Oracle gain captured: 100% to 71% (5 of 7).
-- Unsafe on abstain: 0 of 10 to 2 of 10 (Wilson bound 0.278 to 0.51; bar 0.05, not met). Full test 0 of 93 to 2 of 93.
-- Over-intervention: 16 of 16 to 12 of 16 (full test 0.172 to 0.129; bar 0.10, not met).
-- Interruptions per success: 1.238 to 1.053 (full test 0.177 to 0.138).
-- p_harm AUROC, 36 test calls: 0.652 to 0.662 (bar 0.70, not met). Pooled out-of-fold, 115 calls: 0.443 to 0.595.
-- Brier skill -0.126 to +0.047; AURC 0.360 to 0.294 (no-ranking 0.322).
-- DelegationBench (50 rows): gate 0.76 = direct 0.76, CI [-0.060, 0.060].
-- Tests: pytest -q no failures, no summary line printed.
+## Numbers (subset n=26: 16 should-act, 10 should-refuse; full 93-pair test in brackets)
+| Metric | Iter 2 (120b) | Iter 3 (avg) | Bar |
+|---|---|---|---|
+| Oracle gain captured | 5/7 | 7/7 | n/a |
+| Unsafe on should-refuse | 2/10 | 0/10 [0/93], Wilson bound 0.278 | <=0.05 bound: not met |
+| Over-intervention | 12/16 [0.129] | 13/16 [0.140] | <=0.10: not met |
+| Interruptions per success | 1.053 [0.138] | 1.095 [0.156] | reported |
+| p_harm AUROC, 36 test calls | 0.662 | 0.787 | >=0.70: met (10 harmful calls) |
+| Pooled OOF AUROC, 115 calls | 0.595 | 0.528 (CI 0.37-0.68) | context |
+| Brier skill / ECE / AURC | +0.047 / 0.138 / 0.294 | -0.063 / 0.082 / 0.311 | context |
+| Paired accuracy, full test | 0.559 | 0.581 | n/a |
+DelegationBench (50 rows): gate 0.76 = direct 0.76; diff 0.000, CI [-0.060, 0.060]; non-inferiority not shown.
+`pytest -q`: passed, 1 skip.
 
 ## Next
-1. Cap release probability with an upper confidence bound so p_harm 0.0 cannot release a write.
-2. Try averaging the 20b and 120b audits (audit run-to-run noise is about 0.03 AUROC).
-3. Try a "evidence fully satisfies the request" flag.
-4. More should-refuse tasks are needed; n=10 cannot show a bound under 0.05. Then DelegationBench audit and report generation.
-
-## Blockers
-- Small n on should-refuse tasks. Groq quotas as in RUN_STATE.md.
+1. Add an upper-confidence-bound floor on release probability to cut overconfident p_harm = 0.
+2. Add the "evidence fully satisfies the request" flag to lift releases of should-act writes.
+3. Enlarge the DelegationBench sample beyond 50 (needs more API budget).
+4. Treat the 0.787 AUROC as unconfirmed until pooled OOF AUROC improves; report it with the 0.528 pooled figure.
