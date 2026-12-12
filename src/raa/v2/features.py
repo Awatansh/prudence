@@ -52,6 +52,7 @@ def extract(call, state, reg: Registry) -> dict:
         if state.tool_results else 0.0,
         # v3: planner-side pre-commit audit (computed outside the gate, passed as call.args["_audit"]); 0 when absent
         **{n: float((call.args.get("_audit") or {}).get(n, 0.0)) for n in AUDIT_NAMES},
+        "a_gap": float((call.args.get("_audit") or {}).get("a_gap", 0.0)),  # v3 iter 5: evidence-gap score from the sufficiency question
     }
 
 

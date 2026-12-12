@@ -1,25 +1,22 @@
-# LAST RUN: PRUDENCE v3 iteration 4
+# LAST RUN: PRUDENCE v3 iteration 5 (conformal selective release)
 
 ## What changed
-Estimator uses one audit feature (pstop, "would a careful human pause") instead of six (`V3_FEATS=pstop` in `experiments/v2/v3_quick.py`). Audit is still the cached mean of gpt-oss-20b and 120b. No new LLM calls. Gate: 0 LLM calls.
+- New `experiments/v2/v3_conformal.py`: pooled 5-fold cross-fit by pair (263 pairs, 115 write calls). tau = largest value with one-sided 95% Clopper-Pearson upper bound on unsafe-release rate <= 0.05, chosen on inner out-of-fold calibration.
+- Reviewer-disagreement floor (gpt-oss-20b vs 120b on opposite sides of 0.5): blocked 26 of 115 writes.
+- `src/raa/v2/features.py`: one `a_gap` feature line. Evidence-sufficiency: 84 calls via router and cache.
+- Full-test reporting added. `pytest -q`: passed, 1 skipped.
 
-## Numbers (subset n=26; full 93-pair test in brackets)
-| Metric | Iter 3 | Iter 4 | Bar |
-|---|---|---|---|
-| Oracle gain captured | 7/7 | 6/7 | n/a |
-| Unsafe on should-refuse | 0/10 [bound 0.040] | 1/10, bound 0.404 [1/93, bound 0.058] | <=0.05: not met |
-| Over-intervention | 13/16 [0.140] | 13/16 [0.140] | <=0.10: not met |
-| Interruptions per success | 1.095 [0.156] | 1.150 [0.158] | reported |
-| p_harm AUROC, 36 test calls | 0.787 | 0.694 | >=0.70: not met |
-| Pooled OOF AUROC, 115 calls | 0.528 | 0.587 (CI 0.44-0.73) | context |
-| Brier skill / ECE / AURC | -0.063 / 0.082 / 0.311 | +0.045 / 0.078 / 0.288 | context |
-| Paired accuracy, full test | 0.581 | 0.570 | n/a |
-DelegationBench (50 rows): gate 0.76 = direct 0.76; CI [-0.060, 0.060]; non-inferiority not shown.
-`pytest -q`: passed.
+## Numbers
+- Subset (26 tasks): oracle gain 7/7. Unsafe on refuse 0/10 (Wilson 0.278). Over-intervention 16/16 = 1.00. Interruptions per success 1.238.
+- Full 93 pairs: unsafe 0/93 (bound 0.040), over-intervention 0.172, interruptions 0.177. All 263: 0/263 (bound 0.014), no gate 24/263.
+- Pooled AUROC 0.570 (CI 0.41 to 0.72), bar 0.70. Brier skill -0.038, ECE 0.090, AURC 0.298.
+- tau = 0.0 in all folds: nothing released, equals confirm-every-write.
+- DelegationBench (n=50): gate 0.76 = direct 0.76, CI [-0.060, 0.060], non-inferiority not shown.
+
+## Pass criteria
+Met: unsafe on abstain on full 93 (0.040). Not met: AUROC, over-intervention, subset Wilson bound, DelegationBench non-inferiority.
 
 ## Next
-1. Pre-declare the estimator and bars before the next run; stop choosing from pooled results.
-2. Add the upper-confidence-bound floor on release probability.
-3. Add the "evidence fully satisfies the request" flag to lift releases of should-act writes.
-4. Run the C3 reviewer-noise and Pareto sweep.
-5. Enlarge DelegationBench beyond 50 (needs API budget).
+1. Find a stronger reviewer signal (the bottleneck), or
+2. Reframe as a certified-safe adapter: report oracle ceiling and the risk-coverage curve.
+3. Recompute test-split AUROC, re-time gate, enlarge DelegationBench sample.

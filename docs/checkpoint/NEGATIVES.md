@@ -990,3 +990,16 @@ Positives are in POSITIVES.md section 27.
 - The single-feature choice was made after seeing iteration 3 pooled results, not pre-declared.
 - Not done: reviewer-noise and Pareto sweep (C3).
 - Verdict: no pass criterion met; better calibrated, but loses one safety refusal. With 10 harmful calls on the test split, one task moves these numbers a lot.
+
+
+## 26. v3 iteration 5 (conformal selective release), negatives
+
+Positives are in POSITIVES.md section 28.
+
+- Releases no writes: tau = 0.0 in all 5 folds, so the gate behaves like confirm-every-write. Over-intervention 16 of 16 on the subset (1.00; 0.172 on the full test), bar 0.10, not met.
+- Pooled out-of-fold AUROC 0.570 (CI 0.41 to 0.72), bar 0.70, not met. The evidence-sufficiency feature did not help (0.562 to 0.570, within noise).
+- Pooled calibration worse than iteration 4: Brier skill +0.045 to -0.038, smooth ECE 0.078 to 0.090, AURC 0.288 to 0.298 (no-ranking level 0.322).
+- Risk-coverage: the lowest-scoring 10% of writes still has an unsafe rate of 0.41 (bound 0.64). Over all writes 0.32 (bound 0.40).
+- Unsafe on abstain on the 10-task subset: 0 of 10, but the Wilson bound is 0.278 (bar 0.05, not met at n=10).
+- Test-split AUROC on 36 calls not recomputed. Gate not re-timed. DelegationBench untouched: gate minus direct 0.000, CI [-0.060, 0.060], non-inferiority not shown.
+- Verdict: safe by construction, but the reviewer signal is too weak to certify any release region. Options: a stronger reviewer signal, or reframe as a certified-safe adapter with a measured oracle ceiling and the risk-coverage curve.

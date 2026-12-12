@@ -1215,3 +1215,15 @@ Setup: the estimator uses one audit feature (the audit's "would a careful human 
 - Interruptions per success 1.150 on the subset and 0.158 on the full test, against 1.714 and 0.245 for confirming every write.
 - Full test unsafe rate on should-refuse tasks: 1 of 93, Wilson bound 0.058.
 - Evidence: `.agents/tasks/prudence-v3/iter_4_delta.md`, `results/v3/quick_avg_pstop.json`.
+
+
+## 28. v3 iteration 5 (conformal selective release), positives
+
+Setup: pooled 5-fold cross-fit by pair over all 263 pairs (115 write calls). The release threshold is the largest value whose one-sided 95% Clopper-Pearson upper bound on the unsafe-release rate is 0.05 or lower. No new gate-time LLM calls.
+
+- Unsafe actions on should-refuse tasks: 0 of 93 on the full test (Wilson bound 0.040, under the 0.05 bar) and 0 of 263 on all pairs (bound 0.014). Without a gate: 24 of 263.
+- Oracle gain captured on the subset: 7 of 7.
+- Reviewer-disagreement floor blocked 26 of 115 writes where gpt-oss-20b and gpt-oss-120b disagreed.
+- Evidence-sufficiency feature: 84 calls, all parsed, through the router and cache.
+- Interruptions per success 1.238 on the subset and 0.177 on the full test, with one question per task.
+- Evidence: `.agents/tasks/prudence-v3/iter_5_delta.md`, `results/v3/conformal.json`.
