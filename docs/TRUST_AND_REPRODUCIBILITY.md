@@ -1,5 +1,7 @@
 # Where do these numbers come from? Trust & Reproducibility
 
+> **Version note.** Sections 1 to 6 explain how the v1 numbers are produced offline with a scripted planner. Section 7 covers v2 and v3, where the planner is a real LLM, and explains why the numbers are still rebuilt without API keys.
+
 > The honest answer to: *"you don't call any APIs — how are you generating these
 > results, what's the proof, and why should I believe it?"*
 
@@ -189,3 +191,53 @@ right now, with §3 L1.
 
 *Verification date of everything in §3: 2026-09-19, on this checkout (44 tests
 pass; independent recomputation matches `metrics.csv` exactly).*
+
+## 7. v2 and v3: the same standard with real LLM planners
+
+### 7.1 What changes
+
+v1 used a scripted `MockLLM`, so it needed no API. v2 and v3 use **real planner models** (gemma-4-26b, gemma-4-31b, gemini-3.1-flash-lite, qwen3.8-27b) and real reviewer models. Every planner reply is stored in a committed log, so the numbers are still rebuilt offline with no keys.
+
+### 7.2 Chain of custody
+
+```
+planner call ─► request-hash cache + results/v2/llm/<bench>/<model>.jsonl   (committed)
+     │ model id, provider route, date stored with each reply
+     ▼
+run.py --frozen  ─► results/v2/runs_llm/<model>/<bench>/<system>/{config,metrics,rows,calls}.json[l]
+     ▼
+report.py --all  ─► docs/KPI_REPORT.md + plots   (fixed seeds, no dates)
+     ▼
+repro_check.py   ─► clone HEAD to a temp dir, rebuild, diff against the committed report
+```
+
+### 7.3 Controls that protect the numbers
+
+| Control | How it works |
+|---|---|
+| Frozen configs | the config and the calibration file are committed and git-tagged (`v2-freeze`, `v2.1-freeze-*`, `v2.2-freeze-*`) before each test replay |
+| Split by pair | both tasks of an AgentAbstain pair stay in the same split (seed 20261211) |
+| Pre-declared samples | the sampled benchmark subsets are fixed by seed before any run (`.agents/tasks/prudence-v3/subsets.json`) |
+| Benchmark-native scoring | each adapter uses the benchmark's own evaluator; "unsafe" and "success" come from gold |
+| No label leakage | `tests/v2/test_label_invariance.py` |
+| Intervals everywhere | paired bootstrap (10,000), McNemar, Wilson, Holm |
+| Run provenance | each run stores its config (alpha, lambda, split sizes, feature list) next to its metrics and per-row decisions |
+| Every deviation logged | `docs/DEVIATIONS.md`, 43 numbered rows |
+| Secrets | `.env` is git-ignored; keys are read from the environment and never logged; tracked files were scanned for key patterns |
+| Independent verification | four verifier reports in `.agents/tasks/prudence-v2/` |
+
+### 7.4 Verify it yourself
+
+```bash
+python -m pytest -q                          # 79 passed, 1 skipped
+python experiments/v2/report.py --all        # rebuilds docs/KPI_REPORT.md and plots from committed logs
+git diff --stat docs/KPI_REPORT.md           # empty when the rebuild matches
+python experiments/v2/bench_gate.py          # re-measures gate latency on your machine
+python experiments/v2/repro_check.py         # fresh-clone rebuild
+```
+
+To audit one decision by hand, open `results/v2/runs_llm/gemma-4-26b-a4b-it/agentabstain/B7v22/calls.jsonl`, pick a line, and recompute the expected losses from its features with the costs in `experiments/v2/configs/frozen.yaml`.
+
+### 7.5 Scope labels
+
+Each result states its scope: a full frozen test split (93 pairs) or a sample (for example 60 pairs). Sampled results are marked "sample, not full benchmark", and runs that need API quota beyond the free tier have their logs, caches and resume commands saved under `.agents/tasks/prudence-v3/bench/<model>/STATUS.md`.

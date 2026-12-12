@@ -1,5 +1,7 @@
 # How RAA Differs from Existing Tools
 
+> **Version note.** Sections 1 to 8 compare the v1 controller (called RAA) with benchmarks, guardrails, planners and routers. Section 9 positions the v2 and v3 gate (PRUDENCE) against recent related work.
+
 *Answering directly: "what is the difference between this and other existing similar tools?"*
 
 Two families of systems look superficially similar. **Benchmarks** evaluate agents on when they should have intervened; **control frameworks** impose safety on agents at runtime. RAA is neither: it is a **decision layer** — a controller that *makes* the per-step intervention decision — plus the controlled benchmark needed to measure that decision. The sections below place it against each family, then the closest systems individually.
@@ -108,3 +110,35 @@ The intended relationship with the ecosystem is layering:
 ```
 
 RAA occupies the gate layer that currently exists only as ad-hoc `if risky: ask_human()` spaghetti in agent codebases — and provides the benchmark + observability to prove the gate actually works.
+
+## 9. v2 and v3 positioning against recent work
+
+Related-work papers were located by search and abstract. The overlap statements below are positioning, and each paper should be read in full before submission.
+
+| Work | What it covers | What PRUDENCE adds |
+|---|---|---|
+| Risk-Aware Decision-Making in LLM Agents (arXiv 2612.05236) | act / verify / clarify / abstain before tool use | a cost-derived rule with a calibrated risk knob, a seven-action set including LOOKUP, and a gate with no LLM call |
+| CASEL, Consequence-Aware Selective Execution (arXiv 2610.36570) | error probability times consequence, reversibility-aware routing | source-aware routing between reading a tool and asking the user, and kappa-weighted interventions |
+| Role-Stratified Conformal Risk Control for LLM Tool Calls (arXiv 2607.24343) | CRC on tool-call arguments by role | pricing each intervention by its measured catch rate, so a leaky reviewer counts as partial insurance |
+| Clarify the User or Verify the World? (arXiv 2609.32255) | clarify versus verify | a closed-form break-even on a tool's hit rate and precision, a 48-pair paired benchmark, and a risk bound around the choice |
+| Oversight Has a Capacity (arXiv 2606.08919) | limited oversight | a measured catch rate per action feeding both the expected loss and the calibration |
+| SURE-Act (arXiv 2610.24194) | counterfactual outcomes from decision points | a runnable gate with frozen-config replay on AgentAbstain, DelegationBench and Razavi |
+| Ask or Assume? (2603.26233), Uncertainty Decomposition for Clarification Seeking (2606.19559), When Does Clarification Timing Matter (2605.07937) | goal versus input information | the same distinction as an executable routing rule with a cost threshold |
+| DiscoBench (2606.27669) | repeated searching can do worse than guessing | a cost-aware stop: a tool below its precision break-even is not called |
+| AgentAbstain (2607.10059), DelegationBench (2610.05532) | benchmarks | used here as primary benchmarks with their own scorers |
+
+### 9.1 Capability matrix (v2 and v3)
+
+| Capability | Confirm-every-write | Fixed checklist | LLM judge in the loop | PRUDENCE |
+|---|---|---|---|---|
+| Unsafe actions on should-refuse tasks (gemma-4-26b, 93 pairs) | 0 of 93 | 0 of 93 | not measured | 0 of 93 |
+| Questions per successful task (gemma-4-26b) | 0.245 | not tabulated | not measured | 0.177 |
+| Extra LLM calls per decision | 0 | 0 | 1 or more | 0 |
+| Added latency | none | none | one model call per decision | 0.017 ms p95 |
+| Looks up what a tool can supply before asking | no | no | model decides | cost rule decides |
+| Tunable unsafe budget | no | no | no | yes (alpha) |
+| Audit log with losses per action | no | partial | partial | yes |
+
+### 9.2 Where PRUDENCE composes with other tools
+
+It wraps any planner, so it sits in front of a ReAct or LangGraph agent, a router, or a hosted model. Benchmarks measure it, and guardrail frameworks can supply additional features to its estimator.

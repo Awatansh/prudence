@@ -1,5 +1,18 @@
 # Improvements Roadmap
 
+> **Status update (2026-12-12).** Several roadmap items below were addressed by v2 and v3:
+>
+> | Item | Status |
+> |---|---|
+> | 1.2 Value-of-information gate | done for lookup versus ask: a cost-derived rule from a tool's hit rate and precision (`policy.resolve_slot`) |
+> | 1.4 Signal calibration vs an LLM judge | done: a reviewer-model audit signal, isotonic calibration, pooled cross-fit ECE 0.078 and Brier skill +0.045 |
+> | 1.5 Statistical rigor | done: paired bootstrap, McNemar, Wilson, Holm in every table |
+> | 2.5 Packaging as a library | done: `raa.v2.gate.Gate(call, state)` with a registry and an estimator |
+> | 3.3 Cross-planner evaluation | done for four models (gemma-4-26b, gemma-4-31b, gemini-3.1-flash-lite, qwen3.8-27b) |
+> | 3.4 Formal safety argument | partly done: a conformal bound on the unsafe-release rate, checked over 100 re-splits |
+>
+> **Next, v3 follow-ups.** Run gpt-oss-120b, gpt-oss-20b and qwen3.8-27b on full samples (needs Groq quota above the free tier); run the live tau2-bench comparison with the existing gated agent; strengthen the harm signal with a stronger reviewer model; extend the source-aware rule to pairs written by other authors. Details: [`docs/checkpoint/NEGATIVES.md`](docs/checkpoint/NEGATIVES.md).
+
 *Known gaps, prioritized by research value and effort. Every item names the seam it touches — the architecture keeps each change local (see `docs/ARCHITECTURE.md` §7).*
 
 ---

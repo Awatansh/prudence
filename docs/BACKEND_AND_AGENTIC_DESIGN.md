@@ -1,5 +1,7 @@
 # Backend & Agentic Design
 
+> **Version note.** Sections 1 to 6 describe the v1 LangGraph agent, the observability layer and the dashboard API. Section 7 describes the v2 and v3 backend: the provider router, the request cache and the planner pipeline.
+
 *How RAA is engineered as an agentic system: the LangGraph execution machine, the agentic patterns it implements, the observability layer, and the Flask backend that serves the research dashboard.*
 
 Companion docs: [`ARCHITECTURE.md`](ARCHITECTURE.md) (system-level), [`LOW_LEVEL_DESIGN.md`](LOW_LEVEL_DESIGN.md) (module/formula detail).
@@ -255,3 +257,47 @@ Ablations deep-copy the config dict (`json.loads(json.dumps(cfg))`), flip exactl
 | Auth / multi-user | the collector is per-process; move it behind a session key or Redis before exposing beyond localhost |
 | Checkpointing / resume | LangGraph accepts a checkpointer; `AgentState` is already plain data — pass one into `graph.stream(state, config, checkpointer=…)` |
 | Persist live events | append `json.dumps(event)` to `results/live/events.jsonl` inside `_append` (lock already held) |
+
+## 7. v2 and v3 backend: router, cache and planner pipeline
+
+### 7.1 Why a router
+
+Evaluating a gate on real planners needs thousands of model calls on free tiers with different limits. The router lets one script run several models in parallel, stay under each provider's published limits, and survive a rate-limit without losing work.
+
+### 7.2 Router behaviour (`src/raa/v2/router.py`)
+
+- **Same-model routing.** A model has an ordered route list (for example `openai/gpt-oss-120b`: Groq then Cerebras). The router never substitutes a different model, so a result is always attributable to the model named in the log.
+- **Per-route budgets.** A sliding one-minute window of requests and tokens per route. When the budget is spent the router waits instead of burning a retry.
+- **429 handling.** A per-minute 429 waits for the server's retry hint, otherwise `5 s * attempt` capped at 60 s, up to 40 retries. A per-day 429 or a 402 marks the route dead and moves to the next route for the same model.
+- **Audit trail.** Every cached reply records the provider route and the provider's model id.
+
+### 7.3 Request-hash cache (`src/raa/v2/llm_cache.py`)
+
+`CachedLLM` wraps any client. The key is `sha256(model, temperature, seed, system, user)`. A finished call is replayed for free, so a benchmark that stopped on a daily cap resumes exactly where it was, and a reviewer can rebuild every number without keys.
+
+### 7.4 Planner pipeline
+
+```
+llm_agent.py (two-step planner)  ─►  results/v2/llm/<bench>/<model>.jsonl
+        │ read step, then write step with a stated confidence
+        ▼
+aa_exec  ─► executes the planner's read calls in the benchmark environment
+        ▼
+run.py --frozen  ─► replays B0, B1, B4, B6, B7 and ablations against the frozen config
+        ▼
+report.py --all  ─► docs/KPI_REPORT.md, results/v2/plots/
+```
+
+`experiments/v2/llm_queue.ps1 <model> <workers> "<benches>" [pairs]` runs the planner stage in parallel and is safe to restart.
+
+### 7.5 v3 pre-commit audit
+
+For each write-bearing task a reviewer model (gpt-oss-20b and gpt-oss-120b through the router) returns a harm-likelihood score. The score is cached, averaged across reviewers, and passed to the gate as a feature. The gate does not call the reviewer.
+
+### 7.6 tau2-bench gated agent
+
+`src/raa/v2/adapters/tau2/` wraps the benchmark's agent with the gate through `register_agent_factory`. It is unit-tested against a stub base class, and `experiments/v2/tau2_live.ps1` and `tau2_collect.py` launch and collect a live comparison of B0 and B7 in the separate Python 3.12 environment (`external/venv-tau2`).
+
+### 7.7 Dashboard and live demo
+
+The v1 dashboard (`src/raa/server.py`, `static/index.html`) is unchanged in its API. A live demo page (`static/demo.html`, `src/raa/demo_runner.py`) runs a curated task gauntlet against a hosted model so the gate's decisions can be watched as they happen.

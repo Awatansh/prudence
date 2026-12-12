@@ -1,5 +1,7 @@
 # High-Level Design (HLD)
 
+> **Version note.** Sections 1 to 9 describe the v1 four-way controller. Section 10 describes the v2 and v3 gate, the evaluation stack around it, and how the same design is used as an adapter over any planner model.
+
 *Risk-Aware Adaptive Agent (RAA) — an Adaptive Autonomy Controller for LLM agents.*
 
 This document describes the system at the architectural level: what the major components are, how data flows between them, and why each significant design decision was made. Module-, class-, and formula-level detail lives in [`LOW_LEVEL_DESIGN.md`](LOW_LEVEL_DESIGN.md); the backend/observability surface is detailed in [`BACKEND_AND_AGENTIC_DESIGN.md`](BACKEND_AND_AGENTIC_DESIGN.md).
@@ -233,3 +235,83 @@ The architecture was arranged so that the common research extensions each touch 
 3. **Live-LLM evaluation**: same as (1) with `llm.provider: anthropic|openai`. The only coupling point is `LLMClient`; latency and token cost flow into `trace.llm_tokens` / `trace.wall_ms` and are reported as metrics.
 
 The controller itself is a library (`raa.controller`) with no I/O dependencies — it can be lifted into a production agent as a pure decision module wrapped around an existing executor.
+
+## 10. v2 and v3: the gate as an adapter over any model
+
+### 10.1 What changed in one paragraph
+
+v1 chose among four interventions using signals the planner reported about itself. v2 replaces that with a **pure-Python gate** that reads only observable state (the proposed call, its arguments, tool flags, and which arguments came from the user or from tool output), chooses among **seven actions** from one declared cost table, and bounds its unsafe-execution rate with conformal risk control. v3 adds an optional **pre-commit audit** that runs outside the gate and reaches it as a number. The gate itself makes no LLM call and no network connection, and its p95 latency is 0.017 ms.
+
+### 10.2 Component view
+
+```
+ user goal ──► Planner (any LLM, served through the provider router + request cache)
+                  │ proposed tool call
+                  ▼
+        ┌──────────────────────────────────────────────┐        offline, once per model
+        │ GATE  (src/raa/v2/gate.py, pure Python)      │◄───── calibrate.py: lambda, tau, kappa
+        │  features → estimator → expected-loss rule   │       (CRC + LTT on a calibration split)
+        │  → risk veto → fail-closed wrapper           │
+        └──┬──────┬───────┬────────┬────────┬────────┬────────┐
+          ACT   LOOKUP   CHECK   ASK_INFO  CONFIRM  ESCALATE  STOP
+                  │                         ▲
+                  │ optional signal         │ harm-likelihood score
+                  └──────► Pre-commit audit (reviewer LLM, outside the gate)
+        Benchmark adapters ──► replay the decisions with each benchmark's own scorer
+        report.py ──► tables, plots, docs/KPI_REPORT.md from committed logs
+```
+
+### 10.3 Components
+
+| Component | File | Role |
+|---|---|---|
+| Decision rule | `src/raa/v2/policy.py` | `Costs`, `resolve_slot`, `expected_losses`, `decide` as pure functions |
+| Gate | `src/raa/v2/gate.py` | `Gate` (v2) and `BudgetGate` (v2.2: plan-level confirmation, risk-budget release); fail-closed; JSONL decision log |
+| Tool registry | `src/raa/v2/registry.py` | read-only, reversible, external, destructive flags; output graph; `p_found`; cautious defaults for unknown tools |
+| Features | `src/raa/v2/features.py` | provenance, missing arguments, unsupported-argument share, confidence, policy match, read failures |
+| Estimators | `src/raa/v2/estimators.py` | `Heuristic`, `Logistic` (L2 plus isotonic), `Verbalised`, `Oracle` (upper bound only) |
+| Calibration | `src/raa/v2/calibrate.py`, `experiments/v2/calibrate.py` | CRC and LTT fits, measured kappa, 100 random re-splits |
+| Baselines | `src/raa/v2/baselines.py` | B0 no gate, B1 confirm every write, B4 checklist, B5 value of information, B6 v1 formulas on v2 signals |
+| Router and cache | `src/raa/v2/router.py`, `src/raa/v2/llm_cache.py` | provider routing with rate-limit handling; request-hash cache |
+| Adapters | `src/raa/v2/adapters/` | AgentAbstain, DelegationBench, Razavi, source-shift pairs, tau2-bench |
+| Report | `experiments/v2/report.py` | bootstrap, McNemar, Wilson, Holm; builds `docs/KPI_REPORT.md` |
+
+### 10.4 Life of one tool call
+
+1. The planner proposes `email.send(to_email=?, body=...)`.
+2. `features.extract` marks the missing `to_email`, checks argument provenance, and reads the tool flags from the registry.
+3. The estimator returns `p_err`, `p_harm` and the missing slots with their `p_found`.
+4. `policy.decide` computes the expected loss of each action and takes the cheapest. For a missing value it applies the LOOKUP versus ASK break-even.
+5. The risk veto (lambda) can forbid ACT when `p_harm` is high.
+6. A read-only call with no missing argument passes straight through.
+7. If anything in steps 2 to 6 raises, a write is **not executed** and a read passes.
+8. The decision, with features, estimates, losses and latency, is appended to the JSONL log.
+
+### 10.5 Design decisions and why
+
+| Decision | Reason |
+|---|---|
+| Gate reads observable state only | removes label leakage; `tests/v2/test_label_invariance.py` enforces it |
+| One cost table, one user question as the unit | a team states its trade-off once instead of tuning scattered thresholds |
+| Pure functions for the rule | reference examples pin exact outputs; the rule is reviewable in one sitting (645 non-blank lines of top-level code) |
+| Audit signal kept outside the gate | the gate stays fast, deterministic and offline, and the planner stage can use any model |
+| Interventions priced by measured catch rate | a leaky reviewer is priced as partial insurance, so the gate protects more when review is weaker |
+| Same-model routing only | results are never mixed across models when a provider rate-limits |
+| Configs frozen and git-tagged before test replay | the order of design and test is auditable |
+
+### 10.6 Failure containment
+
+- **Estimator error:** write becomes STOP, read passes.
+- **Unknown tool:** treated as not read-only, not reversible, external and destructive.
+- **Provider rate limit (429):** wait for the server's retry hint, else back off; **per-day 429 or 402:** mark the route dead and use the next route for the same model.
+- **Truncated model output:** quarantined in `results/v2/llm/discarded_gemma_truncated/` and re-run.
+- **Interrupted benchmark run:** every finished call is in the request-hash cache, so a rerun repeats nothing.
+
+### 10.7 Extension points
+
+| To add | Touch |
+|---|---|
+| A benchmark | a new folder in `src/raa/v2/adapters/` with a scorer and a call format |
+| A harm signal | a new feature in `features.py` or a new estimator in `estimators.py`; the rule and gate stay unchanged |
+| A reviewer model | the audit step in `experiments/v2/v3_quick.py` and the router route table |
+| A different cost trade-off | `costs` and `alpha` in `experiments/v2/configs/frozen.yaml` |

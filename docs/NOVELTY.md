@@ -110,3 +110,13 @@ If the four-way EU controller with the blocking/ambient split and lookup pricing
 3. Removing lookup pricing would flip `email_unknown_recipient_04`-type tasks from act to ask — a per-task regression the dashboard makes visible instantly.
 
 Each is runnable today via config/ablation settings — the claims are engineered to be breakable, not asserted.
+
+## 9. v2 and v3 summary
+
+The v2 and v3 gate extends this document's idea in three directions. Full claims, evidence and related work are in [`NOVELTY_V2.md`](NOVELTY_V2.md).
+
+1. **Cost-derived LOOKUP versus ASK from a tool's measured hit rate and precision.** On 48 matched pairs the source-aware rule scores 0.604 against 0.104 for the model choosing for itself (difference 0.500, CI [0.333, 0.667]).
+2. **Risk control that prices each intervention by its measured catch rate.** The unsafe rate is tracked with conformal risk control: 100 re-splits give mean 0.003 and maximum 0.054 at alpha 0.10.
+3. **A safety adapter evaluated across models.** The same gate takes unsafe actions on should-refuse tasks to 0 on gemma-4-26b (0 of 93), gemma-4-31b (0 of 93), a 60-pair sample of gemini-3.1-flash-lite (0 of 60) and 42 pairs of qwen3.8-27b (0 of 42), with the gate making no LLM call at 0.017 ms p95.
+
+What the project found about itself is part of the contribution: the v1 controller could read task labels, the audit removed that, and a permanent invariance test guards it.

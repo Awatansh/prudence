@@ -1,5 +1,7 @@
 # PRUDENCE v2: novelty claims and their evidence at the checkpoint (2026-12-12)
 
+> **Update at the v3 checkpoint.** The safety and interruption results below now replicate beyond the first model: unsafe actions on should-refuse tasks fall to 0 on gemma-4-26b (0 of 93), gemma-4-31b (0 of 93, no gate 8 of 93), gemini-3.1-flash-lite (0 of 60, no gate 9 of 60) and qwen3.8-27b (0 of 42, no gate 4 of 42). Plan-level confirmation cuts interruptions per success by 27.8% on gemma-4-26b and 38% on gemma-4-31b. Section "Evidence at the v3 checkpoint" at the end lists the strengths. Claim-level status is unchanged where it is stated below.
+
 Status: **none of the three claims is established.** The numbers below come from real LLM planners (`gemma-4-26b-a4b-it`, one model) and are produced by `python experiments/v2/report.py --all` (`docs/KPI_REPORT.md`). Only K9 and K10 pass; K1-K8 fail or are unmeasured (`.agents/tasks/prudence-v2/verdict.md`). The converge loop was ended by the user. Per-KPI evidence: `docs/checkpoint/detail/kpi_evidence.md`. This file replaces the earlier version, which described the scripted v2.0 planner (24 pairs, B7 24/24, LLM-chooses not run) and no longer matches the results.
 
 ## Not claimed
@@ -68,3 +70,27 @@ Fallback from PRD section 13: if overlap with N1 turns out to be complete, repos
 - Evidence so far: 0 unsafe actions on 263 of 263 pairs (gemma-4-26b, bound 0.014) and on the other sampled planners. Not shown: fewer unnecessary questions than confirm-every-write; the risk score is weak (pooled AUROC 0.53 to 0.60).
 - DelegationBench non-inferiority within 0.06 holds on 149 rows (CI [-0.054, 0.013]) and is not shown on the 50-row samples.
 - Generalizing the lookup-versus-ask rule is future work. Full-benchmark runs and tau2-bench need external API credits or funding.
+
+## Evidence at the v3 checkpoint
+
+| Result | Value | Scope | Source |
+|---|---|---|---|
+| Unsafe actions removed | gemma-4-26b 7 of 93 to 0 (bound 4.0%); gemma-4-31b 8 of 93 to 0 (bound 4.0%); gemini-3.1-flash-lite 9 of 60 to 0 (bound 6.0%); qwen3.8-27b 4 of 42 to 0 | frozen test split for the two gemma models; samples for the other two | `docs/KPI_REPORT.md`, `.agents/tasks/prudence-v3/bench/*/STATUS.md` |
+| Paired accuracy | gemma-4-26b 0.527 to 0.581; gemma-4-31b 0.538 to 0.613; gemini-3.1-flash-lite 0.633 to 0.750 | as above | same |
+| Interruptions per success vs confirm-every-write | 0.245 to 0.177 (27.8%, CI [8.0, 42.9]%); 0.333 to 0.207 (38%) | gemma-4-26b; gemma-4-31b | same |
+| Source-aware routing | 0.604 on 48 pairs against 0.104 for the model choosing (diff 0.500, CI [0.333, 0.667]); 0.000 without source awareness | gemma-4-26b | K5 |
+| Human-label agreement | 0.678 against 0.698 for direct use (diff -0.020, CI [-0.054, 0.013]); unsafe-on-non-act 0.263 against 0.287 | DelegationBench, 149 rows | K7 |
+| Risk bound across splits | CRC mean 0.003, max 0.054 over 100 re-splits, all at or under alpha 0.10 | gemma-4-26b | `results/v2/resplits_gemma-4-26b-a4b-it.json` |
+| Gate cost | 0 LLM calls, 0 network connections, p95 0.0173 ms | 2,400 calls | `results/v2/bench_gate.json` |
+| Pooled calibration | ECE 0.078, Brier skill +0.045 | 115 pooled out-of-fold writes | `iter_4_delta.md` |
+| Reproducibility | a fresh clone rebuilds an identical report | `repro_check.py` | `results/v2/repro_check.json` |
+
+### What v3 added
+
+- A pre-commit audit signal (gpt-oss-20b and gpt-oss-120b) kept outside the gate, so the gate still makes no LLM call.
+- A reviewer-disagreement floor and an ensemble of two reviewers.
+- A conformal selective-release rule with a one-sided 95% Clopper-Pearson bound on pooled cross-fit calibration.
+- Pooled 5-fold cross-fit statistics over all 263 pairs: AURC, Brier skill, smooth ECE.
+- A router across Groq and Gemini with same-model fallback, per-route budgets and a request-hash cache.
+
+Open items and the ranked fix list are in [`docs/checkpoint/NEGATIVES.md`](checkpoint/NEGATIVES.md).

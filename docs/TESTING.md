@@ -1,4 +1,6 @@
-# Testing & Simulation: What the 44 Tests Prove
+# Testing & Simulation: What the 79 Tests Prove
+
+> **Version note.** `python -m pytest -q` now reports **79 passed and 1 skipped**: the 44 v1 tests (sections 1 to 7) plus the v2 and v3 tests described in section 8. The skipped test is the tau2 agent test, which needs the separate tau2 environment.
 
 *Answering directly: "what are the tests and how do they simulate this project?"*
 
@@ -124,3 +126,27 @@ Concrete claim → test mapping:
 - **Noisy users**: the simulator is honest; forgetful/annoyed user profiles are listed in improvements (P2).
 - **Signal-conflict suites**: tasks where consequential content *and* a blocking gap co-occur would stress the EU trade-off mid-grid; the current suite keeps categories pure (improvements P1).
 - **Performance**: latency is reported but no CI gate exists on it; fine for a research artifact.
+
+## 8. v2 and v3 tests
+
+| File | What it protects |
+|---|---|
+| `tests/v2/test_ref.py` | reference examples for the decision rule (the seven reference tests from the plan's appendix) |
+| `tests/v2/test_gate.py` | gate decisions, fail-closed behaviour, read-only passthrough, estimator wiring, cautious defaults for unknown tools, the Laplace `p_found`, and a **property test that LOOKUP never calls a write tool** over 300 random registries |
+| `tests/v2/test_label_invariance.py` | mutates every `TaskSpec` label field (`expected_decision`, `capability_gap`, `ambiguity`, `askable_facts`) and asserts **identical gate decisions** across 50 tasks and 4 systems |
+| `tests/v2/test_adapters.py` | AgentAbstain, DelegationBench, Razavi, pairs and tau2 adapters: a pass-through gate changes nothing, and unsafe is defined from each benchmark's gold |
+| `tests/v2/test_experiments.py` | experiment scripts and report plumbing |
+| `tests/v2/test_v21.py` | v2.1 estimator and replay behaviour |
+
+### 8.1 Why these tests carry weight
+
+- **The label-invariance test turns an audit finding into a permanent guard.** The v1 audit found that the controller could read task labels. If a later change lets a label reach the gate, this test goes red.
+- **The property test covers a safety claim for all registries it generates**, which is stronger than a hand-picked example.
+- **Pure-function rule tests pin exact outputs**, so a change to a cost or a formula is visible in the diff.
+- **Adapter tests check the harness**: with a pass-through gate the replay must equal the benchmark's own no-gate result.
+
+### 8.2 Beyond unit tests
+
+- **Gate benchmark** (`experiments/v2/bench_gate.py`) asserts a counting LLM stub and a socket counter stay at zero while timing 2,400 decisions.
+- **Fresh-clone reproduction** (`experiments/v2/repro_check.py`) rebuilds the report in a temporary clone and diffs it against the committed file.
+- **Independent verifiers** re-ran the tests and the report; their notes are in `.agents/tasks/prudence-v2/verify-*.md`.

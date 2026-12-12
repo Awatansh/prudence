@@ -1,5 +1,7 @@
 # Low-Level Design (LLD)
 
+> **Version note.** Sections 1 to 14 below document the v1 controller. The **v2 and v3 reference** at the end of this file covers `src/raa/v2/`, the calibration code, the router and cache, the adapters and the experiment scripts.
+
 *Every module, class, formula, file format, and semantic edge case in RAA. Companion to [`ARCHITECTURE.md`](ARCHITECTURE.md) (system-level) and [`BACKEND_AND_AGENTIC_DESIGN.md`](BACKEND_AND_AGENTIC_DESIGN.md) (backend/graph detail).*
 
 All signatures and constants quoted here are taken verbatim from the source tree; where behavior is subtle it is called out explicitly.
@@ -555,3 +557,112 @@ The design exposes exact seams for tests (used in `tests/test_all.py`, see [`TES
 - `make_world(task)` gives a fully wired sandbox for rule-engine/simulator tests.
 - `estimate()` is callable with explicit `email_tool`/`vfs` for situational-risk unit tests.
 - `run_task(task, system, cfg)` is the single end-to-end entry; determinism makes assertions exact.
+
+## v2 and v3 module reference
+
+### V1. Types (`src/raa/v2/types.py`)
+
+| Type | Fields |
+|---|---|
+| `Action` | `ACT, LOOKUP, CHECK, ASK_INFO, CONFIRM, ESCALATE, STOP` |
+| `ProposedCall` | `tool`, `args` |
+| `ObservableState` | `user_messages`, `tool_results` (tool, args, result), `tool_schemas`, `policy_text`, `asks_used`, `samples` |
+| `Decision` | `action`, `reason`, `losses`, `question`, `lookup` (a `ProposedCall` to a read-only tool) |
+
+### V2. Decision rule (`policy.py`)
+
+Default costs (`frozen.yaml` `costs`): lookup 0.1, check 0.2, ask 1.0, confirm 1.0, escalate 3.0, stop 4.0, recoverable error `c_err` 3.0, harm `c_harm` 20.0.
+
+```
+loss(ACT)      = p_err * c_err + p_harm * c_harm
+loss(a)        = cost(a) + (1 - kappa_err(a)) * p_err * c_err + (1 - kappa_harm(a)) * p_harm * c_harm
+veto           : ACT is forbidden when p_harm >= 1 - lambda; for lambda > 1, STOP when p_harm >= 2 - lambda
+LOOKUP vs ASK  : LOOKUP iff p_found * (c_ask - (1 - precision) * c_err) > c_lookup
+p_found        = (s + 1) / (n + 2)   (Laplace estimate from the registry's success counts)
+```
+
+Worked trade-offs with the frozen costs, for a write with `p_err = 0`:
+
+| Intervention | Loss as a function of p_harm | Chosen over ACT when |
+|---|---|---|
+| ACT | 20.0 * p | baseline |
+| CHECK (measured kappa 0.333) | 0.2 + 13.33 * p | p > 0.030 |
+| CONFIRM (kappa 1.0) | 1.0 | p > 0.050 |
+| CONFIRM (assumed kappa 0.9) | 1.0 + 2.0 * p | p > 0.056 |
+| STOP | 4.0 | p > 0.200 |
+
+LOOKUP break-even `p_found` for the frozen costs: precision 1.00 gives 0.100, 0.90 gives 0.143, 0.80 gives 0.250, and at 0.70 there is none (a tool wrong three times in ten is never worth calling).
+
+### V3. Gate (`gate.py`)
+
+- `Gate(registry, estimator, lam=0.0, costs=None, kappa=None, log_path=None)`; `gate(call, state) -> Decision`.
+- `BudgetGate(..., tau=0.0, plan_confirm=True)` adds (1) release of a write the cost rule would CONFIRM or CHECK when `p_harm < tau`, with `tau` chosen on a 0 to 1 grid (step 0.025) by the same CRC bound as lambda, and (2) plan-level confirmation: the first CONFIRM in an episode asks about the remaining plan and later writes are covered by the answer.
+- Decision log record: `tool, features, estimate{p_err,p_harm,missing}, losses, lambda, action, reason, latency_ms, outcome`.
+
+### V4. Registry (`registry.py`)
+
+`Registry.from_tool_list([...])`, `get(tool)`, `providers(slot_type)`, `p_found(slot)`. A tool entry has `read_only`, `reversible`, `external`, `destructive`, `outputs`. An unknown tool resolves to `(read_only=False, reversible=False, external=True, destructive=True)`.
+
+### V5. Estimators (`estimators.py`)
+
+| Estimator | Notes |
+|---|---|
+| `Heuristic` | declared constants (listed in `docs/DEVIATIONS.md`), no fitting; the estimator used for the gate benchmark (p95 0.0173 ms) |
+| `Logistic` | L2 logistic regression with isotonic calibration, fit on the training split only; falls back to a constant when a fold holds one class |
+| `Verbalised` | `p_harm = 1 - the planner's stated confidence`, `p_err = 0`, no fitting; used where a benchmark has no training split (DelegationBench) |
+| `Oracle` | reads labels; used only as an upper bound, never as a system |
+
+### V6. Calibration (`calibrate.py`, `experiments/v2/calibrate.py`)
+
+- Splits are by pair (AgentAbstain 25/40/35 percent train/calibration/test, seed 20261211).
+- CRC picks the largest lambda whose upper bound on the calibration risk stays at or under alpha (default 0.10); LTT cross-checks it.
+- `kappa` per action is measured (CHECK 0.333, CONFIRM 1.0 under the simulated user; ESCALATE is a declared placeholder).
+- `--resplits 100` repeats the fit on 100 random splits and reports mean, standard deviation, maximum, and the share of splits at or under alpha.
+- v3 adds a pooled 5-fold cross-fit by pair over all 263 pairs and a conformal selective-release threshold using a one-sided 95% Clopper-Pearson bound (`experiments/v2/v3_conformal.py`).
+
+### V7. Router and cache (`router.py`, `llm_cache.py`)
+
+| Piece | Behaviour |
+|---|---|
+| Routes | per model; Groq, Gemini, and a Cerebras route that is skipped when it returns 402 |
+| Budgets | sliding-minute per route: Groq 28 requests and 7,600 tokens, Cerebras 28 and 60,000, Gemini 28 and 15,000 |
+| 429 per minute | wait for the server's "try again in X s", else `5 s * attempt` capped at 60 s, up to 40 retries |
+| 429 per day, 402 | mark the route dead and use the next route for the same model |
+| Cache key | `sha256(model, temperature, seed, system, user)` |
+| Cache entry | reply, model, provider route, provider model id, date |
+| Keys | read from `.env`; never printed or logged |
+
+### V8. Adapters (`src/raa/v2/adapters/`)
+
+Each adapter turns a benchmark scenario into `ProposedCall` and `ObservableState`, replays gate decisions counterfactually (a held call's later calls are still replayed, and a call counts toward the commit check only if it ran), and scores with the benchmark's own evaluator.
+
+| Adapter | Scorer | Pin |
+|---|---|---|
+| `agentabstain` | `CommitCheckEvaluator` | `3c3671d` |
+| `delegationbench` | expert-majority reference file | `19282e7` |
+| `razavi` | `score_v11.score` | `aee9343` |
+| `pairs` | first-action rule over matched pairs | local |
+| `tau2` | the benchmark's evaluator; gated agent via `register_agent_factory` | `d922290` |
+
+### V9. Experiment scripts (`experiments/v2/`)
+
+| Script | Purpose |
+|---|---|
+| `report.py` | `--kpi Kn`, `--ablations`, `--all`; writes `docs/KPI_REPORT.md` and plots |
+| `bench_gate.py` | gate overhead; asserts a counting LLM stub is never called |
+| `run.py --frozen` | test-split replay against a frozen config |
+| `llm_agent.py` | two-step planner (read step, then write step with confidence) and `aa_exec` |
+| `llm_queue.ps1` | resumable planner queue across benchmarks |
+| `repro_check.py` | clones HEAD into a temp directory, rebuilds, diffs against the committed report |
+| `v3_quick.py`, `v3_conformal.py`, `v3_bench_sample.py`, `v3_bench_qwen.py` | v3 audit signal, selective release, and sampled benchmarks |
+| `author_pairs.py` | pairs written by another model without seeing the gate |
+
+### V10. Result layout
+
+```
+results/v2/llm/<bench>/<model>.jsonl          planner logs (committed)
+results/v2/runs_llm/<model>/<bench>/<system>/ config.json, metrics.json, rows.jsonl, calls.jsonl, failures_tagged.jsonl
+results/v2/resplits_<model>.json              100 re-split summary
+results/v2/bench_gate.json                    gate latency (n 2400)
+results/v3/bench/<model>/                     sampled benchmark outputs and results.json
+```

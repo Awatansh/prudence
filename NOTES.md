@@ -18,3 +18,15 @@ The `MockLLM` replays perfectly structured plans so that the benchmark can isola
 By cleanly separating the **Planner** (the LLM) from the **Controller** (the PRUDENCE math), your architecture exposes exactly *why* agents fail. When it fails with a live LLM, you will be able to look at the logs and say: *"The controller didn't fail the math; the LLM failed to calibrate its own uncertainty."*
 
 In fact, this exact dynamic is noted in your `improvements.md` (Item 1.4: *Signal calibration vs an LLM judge*). The natural next step for the research is to stop asking the acting LLM to self-report its ambiguity, and instead use a secondary "Judge LLM" to score the signals before passing them to the PRUDENCE gate!
+
+### Update: what happened with real LLM planners (v2 and v3)
+
+The overconfidence problem above showed up as predicted, and v2 was built around it. Measured on gemma-4-26b AgentAbstain planner calls, the planner's stated confidence is 1.0 on 62% of should-abstain calls and 72% of should-act calls (`.agents/tasks/prudence-v3/research.md`), so it cannot be the only input.
+
+What v2 and v3 do about it:
+
+- The gate reads **observable state** (the call, tool flags and argument provenance) instead of the planner's self-reported ambiguity and capability gap.
+- A **pre-commit audit** from a separate reviewer model supplies a harm-likelihood score outside the gate.
+- Results are reported per planner model, and the same gate code, with no retuning, takes unsafe actions on should-refuse tasks to 0 on gemma-4-26b, gemma-4-31b, gemini-3.1-flash-lite (sample) and qwen3.8-27b (partial sample).
+
+The 100% decision accuracy of the v1 mock run came from signals that read the task labels. The label-free v1 controller reaches 0.96, and the v2 evaluation uses real planners and benchmark-native scorers instead.

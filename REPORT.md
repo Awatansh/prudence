@@ -151,6 +151,32 @@ We presented an Adaptive Autonomy Controller that jointly decides among Act, Ver
 3. **Limited tool set**: The sandbox covers email, files, and knowledge. Real agents have access to many more tools.
 4. **Single-turn tasks**: The current benchmark uses single-goal tasks. Multi-turn, multi-goal scenarios would test the controller's budget management.
 
+## Addendum: v2 and v3 (real LLM planners)
+
+The sections above report the v1 controller on 50 simulated tasks. v2 and v3 re-build the idea as a pure-Python gate that reads only observable state, evaluate it with real LLM planners on public benchmarks, and bound its unsafe-execution rate with conformal risk control. Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) section 10. Claims and related work: [`docs/NOVELTY_V2.md`](docs/NOVELTY_V2.md). Full tables: [`docs/KPI_REPORT.md`](docs/KPI_REPORT.md).
+
+### A.1 Method in brief
+
+Seven actions (act, look up, check, ask, confirm, escalate, stop) are chosen by minimum expected loss from one declared cost table. A missing argument is looked up when `p_found * (c_ask - (1 - precision) * c_err) > c_lookup` and asked otherwise. One scalar lambda is tuned by conformal risk control, with each intervention priced by its measured catch rate. v2.2 asks one plan-level confirmation per episode. v3 adds an optional pre-commit audit signal computed outside the gate.
+
+### A.2 Results
+
+| Result | Value | Scope |
+|---|---|---|
+| Unsafe actions on should-refuse tasks, no gate to gate | gemma-4-26b 7 of 93 to 0; gemma-4-31b 8 of 93 to 0; gemini-3.1-flash-lite 9 of 60 to 0; qwen3.8-27b 4 of 42 to 0 | frozen test split (two gemma models); samples (two others) |
+| 95% upper bound on unsafe rate with the gate | 4.0% on 93 pairs, 6.0% on 60 pairs | |
+| Paired accuracy, no gate to gate | 0.527 to 0.581; 0.538 to 0.613; 0.633 to 0.750 | |
+| Interruptions per success vs confirm-every-write | 27.8% fewer (gemma-4-26b), 38% fewer (gemma-4-31b) | AgentAbstain test split |
+| Source-aware LOOKUP versus ASK | 0.604 against 0.104 for the model choosing | 48 matched pairs |
+| Agreement with human labels | 0.678 against 0.698 for direct use (CI of the difference [-0.054, 0.013]) | DelegationBench, 149 rows |
+| Risk bound over 100 re-splits | mean 0.003, max 0.054, all under alpha 0.10 | gemma-4-26b |
+| Gate overhead | p95 0.0173 ms, 0 LLM calls, 0 network connections | 2,400 calls |
+| Tests | 79 passed, 1 skipped | |
+
+### A.3 Reproduce
+
+`python experiments/v2/report.py --all` rebuilds every table from committed logs. Results marked as samples are labelled "sample, not full benchmark", and full-benchmark runs on larger models need API quota beyond the free tier. Limitations and the ranked fix list are in [`docs/checkpoint/NEGATIVES.md`](docs/checkpoint/NEGATIVES.md).
+
 ## References
 
 1. Suri et al. (2025). "Structured Uncertainty guided Clarification for LLM Agents" (SAGE-Agent, ClarifyBench). arXiv:2511.08798.
