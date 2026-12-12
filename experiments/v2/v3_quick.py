@@ -17,7 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import v2exp as X  # noqa: E402
 from raa.v2 import features as F  # noqa: E402
 
-MODEL, AUDIT_MODEL = "gemma-4-26b-a4b-it", "openai/gpt-oss-20b"
+import os  # noqa: E402
+MODEL, AUDIT_MODEL = "gemma-4-26b-a4b-it", os.environ.get("V3_AUDIT_MODEL", "openai/gpt-oss-20b")
+SFX = "" if AUDIT_MODEL == "openai/gpt-oss-20b" else "_" + AUDIT_MODEL.split("/")[-1]  # keep iteration-1 file names for gpt-oss-20b
 OUT = X.ROOT / "results" / "v3"
 SUBS = json.loads((X.ROOT / ".agents" / "tasks" / "prudence-v3" / "subsets.json").read_text(encoding="utf-8"))
 
@@ -90,12 +92,12 @@ def do_audit():
         return audit_row(llm, by[k[0]][k[1]], rows[k])
     with ThreadPoolExecutor(2) as ex:
         res = list(ex.map(one, keys))
-    (OUT / "audit.jsonl").write_text("\n".join(json.dumps(r) for r in res) + "\n", encoding="utf-8")
+    (OUT / f"audit{SFX}.jsonl").write_text("\n".join(json.dumps(r) for r in res) + "\n", encoding="utf-8")
     print(len(res), "audited;", sum(not r["parsed"] for r in res), "unparsed")
 
 
 def load_audit():
-    rs = [json.loads(l) for l in (OUT / "audit.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    rs = [json.loads(l) for l in (OUT / f"audit{SFX}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     return {(r["pair_id"], r["task_type"]): {n: r[n] for n in F.AUDIT_NAMES} for r in rs}
 
 
@@ -227,7 +229,7 @@ def do_eval():
     res["crossfit_263"] = {n: crossfit_report(pooled_crossfit(data, sorted(data), nm)) for n, nm in (("v22", F.NAMES22), ("v3", F.NAMES3))}
     res["delegationbench_50"] = delegation_subset()
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "quick.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (OUT / f"quick{SFX}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))
 
 

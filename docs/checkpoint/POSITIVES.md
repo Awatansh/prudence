@@ -1173,3 +1173,17 @@ Setup: one extra Groq `openai/gpt-oss-20b` audit call per write-bearing task (th
 - DelegationBench (fixed 50 rows): gate agreement 0.76, equal to asking the model directly; unsafe share on rows that should not be acted on 0.259 against 0.296 for direct.
 - Single audit features carry some signal: audit probability 0.625 and conflicting-evidence flag 0.619 AUROC.
 - Evidence: `.agents/tasks/prudence-v3/iter_1_delta.md`, `results/v3/audit.jsonl`, `results/v3/quick.json`.
+
+
+## 25. v3 iteration 2 (audit model gpt-oss-120b), positives
+
+Setup: only the audit model changed, from `gpt-oss-20b` to `openai/gpt-oss-120b`. Prompt, features and gate code are the same, and the gate still makes no LLM calls. All 84 audit calls parsed.
+
+- Pooled 5-fold cross-fit over 115 write calls: Brier skill moved from -0.126 to +0.047, the first value above the base rate.
+- AURC fell from 0.360 to 0.294, below the 0.322 no-ranking level for the first time. Pooled AUROC rose from 0.443 to 0.595 (95% interval 0.44 to 0.72).
+- The gate now releases 4 of the 16 should-act writes on the subset. Over-intervention on the full test fell from 0.172 to 0.129.
+- Interruptions per success fell from 1.238 to 1.053 on the subset and from 0.177 to 0.138 on the 93-pair test.
+- p_harm AUROC on the 36 test write calls: 0.652 to 0.662.
+- Full test unsafe rate on should-refuse tasks: 2 of 93 (0.022).
+- DelegationBench unchanged: gate 0.76, equal to asking the model directly.
+- Evidence: `.agents/tasks/prudence-v3/iter_2_delta.md`, `results/v3/audit_gpt-oss-120b.jsonl`, `results/v3/quick_gpt-oss-120b.json`.

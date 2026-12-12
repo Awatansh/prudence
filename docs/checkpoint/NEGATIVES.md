@@ -945,3 +945,19 @@ All four pass criteria failed. Positives are in POSITIVES.md section 24.
 - Audit gate speed not re-timed. Costs one extra LLM call per write-bearing task outside the gate (26 in the test subset, 84 in all 263 pairs).
 - Not run: C3 reviewer-noise sweep, any DelegationBench improvement.
 - Verdict: negative result for this iteration.
+
+
+## 23. v3 iteration 2 (audit model gpt-oss-120b), negatives
+
+No pass criterion was met. Positives are in POSITIVES.md section 25.
+
+- Unsafe on abstain, subset: 2 of 10 (0.20), Wilson upper bound 0.51, against a bar of 0.05. Iteration 1 had 0 of 10. Releasing 4 should-act writes came with 2 should-refuse tasks committing a write.
+- Over-intervention 12 of 16 on the subset (0.75; 0.129 on the full test), bar 0.10.
+- p_harm AUROC on 36 test write calls 0.662, bar 0.70. Pooled AUROC 0.595 has interval 0.44 to 0.72, which includes 0.5.
+- Some calls get a calibrated p_harm of exactly 0.0, which is overconfident and is what lets a risky write through.
+- The audit is noisy between runs: re-running the cached 20b audit gave AUROC 0.679 instead of 0.652. Part of the 20b to 120b change may be noise.
+- Subset n=26 (10 should-refuse); one task moves a rate by 4 to 10 points.
+- DelegationBench: gate minus direct 0.000, CI [-0.060, 0.060]; non-inferiority not shown on 50 rows. The audit is not applied there.
+- Gate speed not re-timed. One extra audit call per write-bearing task outside the gate.
+- `pytest -q` showed no failures, but its output had no summary line, so the count was not read.
+- Verdict: negative result against the bars; decision stays at continue.
